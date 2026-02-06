@@ -18,12 +18,12 @@ import sharedStyles from '../../styles/shared.module.css';
 const HomePage: React.FC = () => {
   const navigate = useNavigate();
   const {
-    data: driverStandings,
+    data: driverStandingsData,
     isLoading: isDriverLoading,
     error: driverError,
   } = useDriverStandings();
   const {
-    data: constructorStandings,
+    data: constructorStandingsData,
     isLoading: isConstructorLoading,
     error: constructorError,
   } = useConstructorStandings();
@@ -37,6 +37,11 @@ const HomePage: React.FC = () => {
     isLoading: isResultsLoading,
     error: resultsError,
   } = useRaceResults();
+
+  const driverStandings = driverStandingsData?.standings;
+  const constructorStandings = constructorStandingsData?.standings;
+  const standingsSeason =
+    driverStandingsData?.season || constructorStandingsData?.season;
 
   const isLoading =
     isDriverLoading ||
@@ -74,6 +79,11 @@ const HomePage: React.FC = () => {
   const goToRace = (round: string) => {
     navigate(`/race/${round}`);
   };
+
+  // Check if we're showing previous season data (season hasn't started yet)
+  const currentYear = new Date().getFullYear();
+  const isPreSeason =
+    standingsSeason && parseInt(standingsSeason) < currentYear;
 
   if (isLoading) {
     return (
@@ -131,7 +141,7 @@ const HomePage: React.FC = () => {
           <Grid container spacing={4}>
             <Grid item xs={12} md={6} className={styles.heroMainContent}>
               <Box className={styles.heroTextContent}>
-                {driverStandings[0] && (
+                {driverStandings && driverStandings[0] && (
                   <Box
                     className={styles.currentLeader}
                     style={{
@@ -141,7 +151,9 @@ const HomePage: React.FC = () => {
                     onClick={goToStandings}
                   >
                     <Typography variant="h6" className={styles.leaderLabel}>
-                      Driver Championship Leader
+                      {isPreSeason && standingsSeason
+                        ? `${standingsSeason} Driver Champion`
+                        : 'Driver Championship Leader'}
                     </Typography>
                     <Typography variant="h3" className={styles.leaderName}>
                       {driverStandings[0].Driver.givenName}{' '}
@@ -161,7 +173,7 @@ const HomePage: React.FC = () => {
                     </Typography>
                   </Box>
                 )}
-                {constructorStandings[0] && (
+                {constructorStandings && constructorStandings[0] && (
                   <Box
                     className={styles.constructorLeader}
                     style={{
@@ -171,7 +183,9 @@ const HomePage: React.FC = () => {
                     onClick={goToStandings}
                   >
                     <Typography variant="h6" className={styles.leaderLabel}>
-                      Constructor Championship Leader
+                      {isPreSeason && standingsSeason
+                        ? `${standingsSeason} Constructor Champion`
+                        : 'Constructor Championship Leader'}
                     </Typography>
                     <Typography variant="h3" className={styles.leaderName}>
                       {constructorStandings[0].Constructor.name}
@@ -339,7 +353,9 @@ const HomePage: React.FC = () => {
                 {raceResults ? (
                   <>
                     <Typography variant="h6" className={styles.raceLabel}>
-                      Latest Race Results
+                      {isPreSeason && standingsSeason
+                        ? `${standingsSeason} Final Race Results`
+                        : 'Latest Race Results'}
                     </Typography>
                     <Typography variant="h3" className={styles.raceName}>
                       {raceResults.raceName}
