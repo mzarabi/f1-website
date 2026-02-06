@@ -4,19 +4,25 @@ import { teamColors } from '../../utils/teamColors';
 import styles from './DriverStandings.module.css';
 
 const DriverStandings: React.FC = () => {
-  const { data: standings, isLoading, error } = useDriverStandings();
+  const { data: standingsData, isLoading, error } = useDriverStandings();
 
   if (isLoading) {
     return <div className={styles.loadingText}>Loading standings...</div>;
   }
 
   if (error) {
-    return <div className={styles.errorText}>Error loading standings: {error.message}</div>;
+    return (
+      <div className={styles.errorText}>
+        Error loading standings: {error.message}
+      </div>
+    );
   }
 
-  if (!standings) {
+  if (!standingsData?.standings) {
     return null;
   }
+
+  const standings = standingsData.standings;
 
   return (
     <div className={styles.container}>
@@ -33,17 +39,19 @@ const DriverStandings: React.FC = () => {
           {standings.map((standing, index) => {
             const teamName = standing.Constructors[0]?.name || '';
             const teamColor = teamColors[teamName] || '#ffffff';
-            
+
             return (
               <tr key={standing.Driver.familyName}>
                 <td>{index + 1}</td>
-                <td>{standing.Driver.givenName} {standing.Driver.familyName}</td>
                 <td>
-                  <span 
+                  {standing.Driver.givenName} {standing.Driver.familyName}
+                </td>
+                <td>
+                  <span
                     className={styles.teamName}
-                    style={{ 
+                    style={{
                       borderLeft: `4px solid ${teamColor}`,
-                      paddingLeft: '10px'
+                      paddingLeft: '10px',
                     }}
                   >
                     {teamName}
@@ -59,4 +67,4 @@ const DriverStandings: React.FC = () => {
   );
 };
 
-export default DriverStandings; 
+export default DriverStandings;

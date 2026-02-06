@@ -4,19 +4,25 @@ import { teamColors } from '../../utils/teamColors';
 import styles from './ConstructorStandings.module.css';
 
 const ConstructorStandings: React.FC = () => {
-  const { data: standings, isLoading, error } = useConstructorStandings();
+  const { data: standingsData, isLoading, error } = useConstructorStandings();
 
   if (isLoading) {
     return <div className={styles.loadingText}>Loading standings...</div>;
   }
 
   if (error) {
-    return <div className={styles.errorText}>Error loading standings: {error.message}</div>;
+    return (
+      <div className={styles.errorText}>
+        Error loading standings: {error.message}
+      </div>
+    );
   }
 
-  if (!standings) {
+  if (!standingsData?.standings) {
     return null;
   }
+
+  const standings = standingsData.standings;
 
   return (
     <div className={styles.container}>
@@ -32,16 +38,16 @@ const ConstructorStandings: React.FC = () => {
           {standings.map((standing, index) => {
             const teamName = standing.Constructor.name;
             const teamColor = teamColors[teamName] || '#ffffff';
-            
+
             return (
               <tr key={standing.Constructor.name}>
                 <td>{index + 1}</td>
                 <td>
-                  <span 
+                  <span
                     className={styles.teamName}
-                    style={{ 
+                    style={{
                       borderLeft: `4px solid ${teamColor}`,
-                      paddingLeft: '10px'
+                      paddingLeft: '10px',
                     }}
                   >
                     {teamName}
@@ -57,4 +63,4 @@ const ConstructorStandings: React.FC = () => {
   );
 };
 
-export default ConstructorStandings; 
+export default ConstructorStandings;

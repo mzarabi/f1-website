@@ -31,12 +31,20 @@ const TabPanel = (props: TabPanelProps) => {
 
 const StandingsPage: React.FC = () => {
   const [tabValue, setTabValue] = useState(0);
-  const { isLoading: isDriverLoading } = useDriverStandings();
-  const { isLoading: isConstructorLoading } = useConstructorStandings();
+  const { data: driverStandingsData, isLoading: isDriverLoading } =
+    useDriverStandings();
+  const { data: constructorStandingsData, isLoading: isConstructorLoading } =
+    useConstructorStandings();
 
   const handleTabChange = (event: React.SyntheticEvent, newValue: number) => {
     setTabValue(newValue);
   };
+
+  // Get the season year from the data
+  const season =
+    driverStandingsData?.season ||
+    constructorStandingsData?.season ||
+    new Date().getFullYear().toString();
 
   if (isDriverLoading || isConstructorLoading) {
     return (
@@ -54,7 +62,7 @@ const StandingsPage: React.FC = () => {
     <div className={sharedStyles.pageBackground}>
       <Container className={styles.container} maxWidth="xl" sx={{ py: 4 }}>
         <Typography variant="h2" className={styles.pageTitle}>
-          {new Date().getFullYear()} Championship Standings
+          {season} Championship Standings
         </Typography>
 
         <Box>
