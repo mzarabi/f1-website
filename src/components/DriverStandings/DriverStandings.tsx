@@ -3,8 +3,12 @@ import { useDriverStandings } from '../../hooks/useDriverStandings';
 import { teamColors } from '../../utils/teamColors';
 import styles from './DriverStandings.module.css';
 
-const DriverStandings: React.FC = () => {
-  const { data: standingsData, isLoading, error } = useDriverStandings();
+interface DriverStandingsProps {
+  year?: number;
+}
+
+const DriverStandings: React.FC<DriverStandingsProps> = ({ year }) => {
+  const { data: standingsData, isLoading, error } = useDriverStandings(year);
 
   if (isLoading) {
     return <div className={styles.loadingText}>Loading standings...</div>;

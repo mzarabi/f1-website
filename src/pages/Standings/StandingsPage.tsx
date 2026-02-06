@@ -1,9 +1,17 @@
-import React, { useState } from 'react';
-import { Container, Typography, Box, Tabs, Tab } from '@mui/material';
-import { useDriverStandings } from '../../hooks/useDriverStandings';
-import { useConstructorStandings } from '../../hooks/useConstructorStandings';
+import React, { useState, useEffect } from 'react';
+import {
+  Container,
+  Typography,
+  Box,
+  Tabs,
+  Tab,
+  Select,
+  MenuItem,
+  FormControl,
+} from '@mui/material';
 import DriverStandings from '../../components/DriverStandings/DriverStandings';
 import ConstructorStandings from '../../components/ConstructorStandings/ConstructorStandings';
+import { useDriverStandings } from '../../hooks/useDriverStandings';
 import styles from './StandingsPage.module.css';
 import sharedStyles from '../../styles/shared.module.css';
 
@@ -30,42 +38,51 @@ const TabPanel = (props: TabPanelProps) => {
 };
 
 const StandingsPage: React.FC = () => {
+  const currentYear = new Date().getFullYear();
   const [tabValue, setTabValue] = useState(0);
-  const { data: driverStandingsData, isLoading: isDriverLoading } =
-    useDriverStandings();
-  const { data: constructorStandingsData, isLoading: isConstructorLoading } =
-    useConstructorStandings();
+  const [selectedYear, setSelectedYear] = useState<number>(currentYear);
+
+  // Check if current year has data, if not default to last year
+  const { data: currentYearData } = useDriverStandings(currentYear);
+
+  useEffect(() => {
+    if (
+      currentYearData &&
+      (!currentYearData.standings || currentYearData.standings.length === 0)
+    ) {
+      setSelectedYear(currentYear - 1);
+    }
+  }, [currentYearData, currentYear]);
 
   const handleTabChange = (event: React.SyntheticEvent, newValue: number) => {
     setTabValue(newValue);
   };
 
-  // Get the season year from the data
-  const season =
-    driverStandingsData?.season ||
-    constructorStandingsData?.season ||
-    new Date().getFullYear().toString();
+  const handleYearChange = (year: number) => {
+    setSelectedYear(year);
+  };
 
-  if (isDriverLoading || isConstructorLoading) {
-    return (
-      <div className={sharedStyles.pageBackground}>
-        <Container maxWidth="xl">
-          <Typography variant="h4" className={styles.loadingText}>
-            Loading standings...
-          </Typography>
-        </Container>
-      </div>
-    );
-  }
+  // Generate year options (current year down to 10 years ago)
+  const yearOptions = Array.from({ length: 11 }, (_, i) => currentYear - i);
 
   return (
     <div className={sharedStyles.pageBackground}>
       <Container className={styles.container} maxWidth="xl" sx={{ py: 4 }}>
         <Typography variant="h2" className={styles.pageTitle}>
-          {season} Championship Standings
+          Championship Standings
         </Typography>
 
-        <Box>
+        <Box
+          sx={{
+            display: 'flex',
+            justifyContent: 'space-between',
+            alignItems: 'flex-end',
+            mb: 4,
+            maxWidth: '800px',
+            margin: '0 auto',
+            marginBottom: 4,
+          }}
+        >
           <Tabs
             value={tabValue}
             onChange={handleTabChange}
@@ -80,14 +97,43 @@ const StandingsPage: React.FC = () => {
             <Tab label="Driver Standings" className={styles.tab} />
             <Tab label="Constructor Standings" className={styles.tab} />
           </Tabs>
+
+          <FormControl size="small" sx={{ minWidth: 90 }}>
+            <Select
+              value={selectedYear}
+              onChange={(e) => handleYearChange(e.target.value as number)}
+              sx={{
+                color: '#fff',
+                fontSize: '1rem',
+                '.MuiOutlinedInput-notchedOutline': {
+                  borderColor: 'rgba(255, 24, 1, 0.5)',
+                },
+                '&:hover .MuiOutlinedInput-notchedOutline': {
+                  borderColor: '#ff1801',
+                },
+                '&.Mui-focused .MuiOutlinedInput-notchedOutline': {
+                  borderColor: '#ff1801',
+                },
+                '.MuiSvgIcon-root': {
+                  color: '#ff1801',
+                },
+              }}
+            >
+              {yearOptions.map((year) => (
+                <MenuItem key={year} value={year}>
+                  {year}
+                </MenuItem>
+              ))}
+            </Select>
+          </FormControl>
         </Box>
 
         <TabPanel value={tabValue} index={0}>
-          <DriverStandings />
+          <DriverStandings year={selectedYear} />
         </TabPanel>
 
         <TabPanel value={tabValue} index={1}>
-          <ConstructorStandings />
+          <ConstructorStandings year={selectedYear} />
         </TabPanel>
       </Container>
     </div>

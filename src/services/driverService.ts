@@ -17,16 +17,20 @@ export const getDriverList = async () => {
   return data.MRData.DriverTable.Drivers;
 };
 
-export const getDriverStandings = async (): Promise<StandingsData<any[]>> => {
-  const year = getCurrentYear();
-  const response = await fetch(`${API_BASE_URL}/${year}/driverstandings/`);
+export const getDriverStandings = async (
+  year?: number
+): Promise<StandingsData<any[]>> => {
+  const targetYear = year || getCurrentYear();
+  const response = await fetch(
+    `${API_BASE_URL}/${targetYear}/driverstandings/`
+  );
   const data = await response.json();
   const standingsList = data.MRData.StandingsTable.StandingsLists[0];
   const standings = standingsList?.DriverStandings;
 
-  // If no standings for current year, try previous year
-  if (!standings || standings.length === 0) {
-    const previousYear = year - 1;
+  // If no standings for requested year and no specific year was requested, try previous year
+  if ((!standings || standings.length === 0) && !year) {
+    const previousYear = targetYear - 1;
     const prevResponse = await fetch(
       `${API_BASE_URL}/${previousYear}/driverstandings/`
     );
@@ -39,23 +43,25 @@ export const getDriverStandings = async (): Promise<StandingsData<any[]>> => {
   }
 
   return {
-    standings,
-    season: String(year),
+    standings: standings || [],
+    season: String(targetYear),
   };
 };
 
-export const getConstructorStandings = async (): Promise<
-  StandingsData<any[]>
-> => {
-  const year = getCurrentYear();
-  const response = await fetch(`${API_BASE_URL}/${year}/constructorstandings/`);
+export const getConstructorStandings = async (
+  year?: number
+): Promise<StandingsData<any[]>> => {
+  const targetYear = year || getCurrentYear();
+  const response = await fetch(
+    `${API_BASE_URL}/${targetYear}/constructorstandings/`
+  );
   const data: ConstructorStandingsResponse = await response.json();
   const standingsList = data.MRData.StandingsTable.StandingsLists[0];
   const standings = standingsList?.ConstructorStandings;
 
-  // If no standings for current year, try previous year
-  if (!standings || standings.length === 0) {
-    const previousYear = year - 1;
+  // If no standings for requested year and no specific year was requested, try previous year
+  if ((!standings || standings.length === 0) && !year) {
+    const previousYear = targetYear - 1;
     const prevResponse = await fetch(
       `${API_BASE_URL}/${previousYear}/constructorstandings/`
     );
@@ -68,7 +74,7 @@ export const getConstructorStandings = async (): Promise<
   }
 
   return {
-    standings,
-    season: String(year),
+    standings: standings || [],
+    season: String(targetYear),
   };
 };

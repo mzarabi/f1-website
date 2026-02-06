@@ -3,8 +3,18 @@ import { useConstructorStandings } from '../../hooks/useConstructorStandings';
 import { teamColors } from '../../utils/teamColors';
 import styles from './ConstructorStandings.module.css';
 
-const ConstructorStandings: React.FC = () => {
-  const { data: standingsData, isLoading, error } = useConstructorStandings();
+interface ConstructorStandingsProps {
+  year?: number;
+}
+
+const ConstructorStandings: React.FC<ConstructorStandingsProps> = ({
+  year,
+}) => {
+  const {
+    data: standingsData,
+    isLoading,
+    error,
+  } = useConstructorStandings(year);
 
   if (isLoading) {
     return <div className={styles.loadingText}>Loading standings...</div>;

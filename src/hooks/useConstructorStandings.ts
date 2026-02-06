@@ -5,9 +5,9 @@ import {
 } from '../services/driverService';
 import type { ConstructorStanding } from '../types/constructorStandings';
 
-export const useConstructorStandings = () => {
+export const useConstructorStandings = (year?: number) => {
   return useQuery<StandingsData<ConstructorStanding[]>>({
-    queryKey: ['constructorStandings'],
-    queryFn: getConstructorStandings,
+    queryKey: ['constructorStandings', year],
+    queryFn: () => getConstructorStandings(year),
   });
 };
