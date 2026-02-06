@@ -1,5 +1,11 @@
 import React from 'react';
-import { Box, Container, Typography, Grid } from '@mui/material';
+import {
+  Box,
+  Container,
+  Typography,
+  Grid,
+  CircularProgress,
+} from '@mui/material';
 import { useNavigate } from 'react-router-dom';
 import { useDriverStandings } from '../../hooks/useDriverStandings';
 import { useConstructorStandings } from '../../hooks/useConstructorStandings';
@@ -11,16 +17,37 @@ import sharedStyles from '../../styles/shared.module.css';
 
 const HomePage: React.FC = () => {
   const navigate = useNavigate();
-  const { data: driverStandings, isLoading: isDriverLoading } = useDriverStandings();
-  const { data: constructorStandings, isLoading: isConstructorLoading } = useConstructorStandings();
-  const { data: nextRace, isLoading: isRaceLoading } = useNextRace();
-  const { data: raceResults, isLoading: isResultsLoading } = useRaceResults();
-  
-  const isLoading = isDriverLoading || isConstructorLoading || isRaceLoading || isResultsLoading;
+  const {
+    data: driverStandings,
+    isLoading: isDriverLoading,
+    error: driverError,
+  } = useDriverStandings();
+  const {
+    data: constructorStandings,
+    isLoading: isConstructorLoading,
+    error: constructorError,
+  } = useConstructorStandings();
+  const {
+    data: nextRace,
+    isLoading: isRaceLoading,
+    error: raceError,
+  } = useNextRace();
+  const {
+    data: raceResults,
+    isLoading: isResultsLoading,
+    error: resultsError,
+  } = useRaceResults();
+
+  const isLoading =
+    isDriverLoading ||
+    isConstructorLoading ||
+    isRaceLoading ||
+    isResultsLoading;
+  const hasError = driverError || constructorError || raceError || resultsError;
 
   const formatRaceDate = (date: string, time: string) => {
     const raceDate = new Date(`${date}T${time}`);
-    
+
     const localDate = new Intl.DateTimeFormat('en-US', {
       weekday: 'long',
       month: 'long',
@@ -28,7 +55,7 @@ const HomePage: React.FC = () => {
       hour: '2-digit',
       minute: '2-digit',
       hour12: false,
-      timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone
+      timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone,
     }).format(raceDate);
 
     return localDate;
@@ -43,13 +70,58 @@ const HomePage: React.FC = () => {
   const goToStandings = () => {
     navigate('/standings');
   };
-  
+
   const goToRace = (round: string) => {
     navigate(`/race/${round}`);
   };
 
-  if (isLoading || !driverStandings || !constructorStandings || !nextRace || !raceResults) {
-    return null;
+  if (isLoading) {
+    return (
+      <div className={sharedStyles.pageBackground}>
+        <Box
+          display="flex"
+          justifyContent="center"
+          alignItems="center"
+          minHeight="60vh"
+        >
+          <CircularProgress sx={{ color: '#ff1801' }} />
+        </Box>
+      </div>
+    );
+  }
+
+  if (hasError) {
+    return (
+      <div className={sharedStyles.pageBackground}>
+        <Container maxWidth="xl">
+          <Box sx={{ textAlign: 'center', mt: 8 }}>
+            <Typography variant="h4" sx={{ color: '#fff', mb: 2 }}>
+              Unable to load F1 data
+            </Typography>
+            <Typography variant="body1" sx={{ color: '#999' }}>
+              Please try again later or check your internet connection.
+            </Typography>
+          </Box>
+        </Container>
+      </div>
+    );
+  }
+
+  if (!driverStandings || !constructorStandings) {
+    return (
+      <div className={sharedStyles.pageBackground}>
+        <Container maxWidth="xl">
+          <Box sx={{ textAlign: 'center', mt: 8 }}>
+            <Typography variant="h4" sx={{ color: '#fff', mb: 2 }}>
+              No standings data available
+            </Typography>
+            <Typography variant="body1" sx={{ color: '#999' }}>
+              Standings data is not yet available for this season.
+            </Typography>
+          </Box>
+        </Container>
+      </div>
+    );
   }
 
   return (
@@ -60,11 +132,11 @@ const HomePage: React.FC = () => {
             <Grid item xs={12} md={6} className={styles.heroMainContent}>
               <Box className={styles.heroTextContent}>
                 {driverStandings[0] && (
-                  <Box 
+                  <Box
                     className={styles.currentLeader}
                     style={{
                       background: `linear-gradient(135deg, rgba(${hexToRgb(teamColors[driverStandings[0].Constructors[0]?.name] || '#ffffff')}, 0.15) 0%, rgba(${hexToRgb(teamColors[driverStandings[0].Constructors[0]?.name] || '#ffffff')}, 0.05) 100%)`,
-                      borderColor: `rgba(${hexToRgb(teamColors[driverStandings[0].Constructors[0]?.name] || '#ffffff')}, 0.3)`
+                      borderColor: `rgba(${hexToRgb(teamColors[driverStandings[0].Constructors[0]?.name] || '#ffffff')}, 0.3)`,
                     }}
                     onClick={goToStandings}
                   >
@@ -72,13 +144,17 @@ const HomePage: React.FC = () => {
                       Driver Championship Leader
                     </Typography>
                     <Typography variant="h3" className={styles.leaderName}>
-                      {driverStandings[0].Driver.givenName} {driverStandings[0].Driver.familyName}
+                      {driverStandings[0].Driver.givenName}{' '}
+                      {driverStandings[0].Driver.familyName}
                     </Typography>
-                    <Typography 
-                      variant="h4" 
+                    <Typography
+                      variant="h4"
                       className={styles.leaderPoints}
                       style={{
-                        color: teamColors[driverStandings[0].Constructors[0]?.name] || '#ff1801'
+                        color:
+                          teamColors[
+                            driverStandings[0].Constructors[0]?.name
+                          ] || '#ff1801',
                       }}
                     >
                       {driverStandings[0].points} Points
@@ -86,11 +162,11 @@ const HomePage: React.FC = () => {
                   </Box>
                 )}
                 {constructorStandings[0] && (
-                  <Box 
+                  <Box
                     className={styles.constructorLeader}
                     style={{
                       background: `linear-gradient(135deg, rgba(${hexToRgb(teamColors[constructorStandings[0].Constructor.name] || '#ffffff')}, 0.15) 0%, rgba(${hexToRgb(teamColors[constructorStandings[0].Constructor.name] || '#ffffff')}, 0.05) 100%)`,
-                      borderColor: `rgba(${hexToRgb(teamColors[constructorStandings[0].Constructor.name] || '#ffffff')}, 0.3)`
+                      borderColor: `rgba(${hexToRgb(teamColors[constructorStandings[0].Constructor.name] || '#ffffff')}, 0.3)`,
                     }}
                     onClick={goToStandings}
                   >
@@ -100,135 +176,192 @@ const HomePage: React.FC = () => {
                     <Typography variant="h3" className={styles.leaderName}>
                       {constructorStandings[0].Constructor.name}
                     </Typography>
-                    <Typography 
-                      variant="h4" 
+                    <Typography
+                      variant="h4"
                       className={styles.leaderPoints}
                       style={{
-                        color: teamColors[constructorStandings[0].Constructor.name] || '#ff1801'
+                        color:
+                          teamColors[
+                            constructorStandings[0].Constructor.name
+                          ] || '#ff1801',
                       }}
                     >
                       {constructorStandings[0].points} Points
                     </Typography>
                   </Box>
                 )}
-                <Box 
-                  className={styles.nextRace}
-                  onClick={() => goToRace(nextRace.round)}
-                >
-                  <Typography variant="h6" className={styles.raceLabel}>
-                    Next up
-                  </Typography>
-                  <Typography variant="h3" className={styles.raceName}>
-                    {nextRace.raceName}
-                  </Typography>
-                  <Box className={styles.raceTimes}>
-                    {nextRace.FirstPractice && (
+                {nextRace && (
+                  <Box
+                    className={styles.nextRace}
+                    onClick={() => goToRace(nextRace.round)}
+                  >
+                    <Typography variant="h6" className={styles.raceLabel}>
+                      Next up
+                    </Typography>
+                    <Typography variant="h3" className={styles.raceName}>
+                      {nextRace.raceName}
+                    </Typography>
+                    <Box className={styles.raceTimes}>
+                      {nextRace.FirstPractice && (
+                        <Box>
+                          <Typography
+                            variant="body2"
+                            className={styles.timeLabel}
+                          >
+                            Practice 1
+                          </Typography>
+                          <Typography variant="h4" className={styles.raceDate}>
+                            {formatRaceDate(
+                              nextRace.FirstPractice.date,
+                              nextRace.FirstPractice.time
+                            )}
+                          </Typography>
+                        </Box>
+                      )}
+
+                      {nextRace.SecondPractice && (
+                        <Box>
+                          <Typography
+                            variant="body2"
+                            className={styles.timeLabel}
+                          >
+                            Practice 2
+                          </Typography>
+                          <Typography variant="h4" className={styles.raceDate}>
+                            {formatRaceDate(
+                              nextRace.SecondPractice.date,
+                              nextRace.SecondPractice.time
+                            )}
+                          </Typography>
+                        </Box>
+                      )}
+
+                      {nextRace.ThirdPractice && (
+                        <Box>
+                          <Typography
+                            variant="body2"
+                            className={styles.timeLabel}
+                          >
+                            Practice 3
+                          </Typography>
+                          <Typography variant="h4" className={styles.raceDate}>
+                            {formatRaceDate(
+                              nextRace.ThirdPractice.date,
+                              nextRace.ThirdPractice.time
+                            )}
+                          </Typography>
+                        </Box>
+                      )}
+
+                      {nextRace.SprintQualifying && (
+                        <Box>
+                          <Typography
+                            variant="body2"
+                            className={styles.timeLabel}
+                          >
+                            Sprint Qualifying
+                          </Typography>
+                          <Typography variant="h4" className={styles.raceDate}>
+                            {formatRaceDate(
+                              nextRace.SprintQualifying.date,
+                              nextRace.SprintQualifying.time
+                            )}
+                          </Typography>
+                        </Box>
+                      )}
+
+                      {nextRace.Sprint && (
+                        <Box>
+                          <Typography
+                            variant="body2"
+                            className={styles.timeLabel}
+                          >
+                            Sprint
+                          </Typography>
+                          <Typography variant="h4" className={styles.raceDate}>
+                            {formatRaceDate(
+                              nextRace.Sprint.date,
+                              nextRace.Sprint.time
+                            )}
+                          </Typography>
+                        </Box>
+                      )}
+
+                      {nextRace.Qualifying && (
+                        <Box>
+                          <Typography
+                            variant="body2"
+                            className={styles.timeLabel}
+                          >
+                            Qualifying
+                          </Typography>
+                          <Typography variant="h4" className={styles.raceDate}>
+                            {formatRaceDate(
+                              nextRace.Qualifying.date,
+                              nextRace.Qualifying.time
+                            )}
+                          </Typography>
+                        </Box>
+                      )}
+
                       <Box>
-                        <Typography variant="body2" className={styles.timeLabel}>
-                          Practice 1
+                        <Typography
+                          variant="body2"
+                          className={styles.timeLabel}
+                        >
+                          Race
                         </Typography>
                         <Typography variant="h4" className={styles.raceDate}>
-                          {formatRaceDate(nextRace.FirstPractice.date, nextRace.FirstPractice.time)}
+                          {formatRaceDate(nextRace.date, nextRace.time)}
                         </Typography>
                       </Box>
-                    )}
-
-                    {nextRace.SecondPractice && (
-                      <Box>
-                        <Typography variant="body2" className={styles.timeLabel}>
-                          Practice 2
-                        </Typography>
-                        <Typography variant="h4" className={styles.raceDate}>
-                          {formatRaceDate(nextRace.SecondPractice.date, nextRace.SecondPractice.time)}
-                        </Typography>
-                      </Box>
-                    )}
-
-                    {nextRace.ThirdPractice && (
-                      <Box>
-                        <Typography variant="body2" className={styles.timeLabel}>
-                          Practice 3
-                        </Typography>
-                        <Typography variant="h4" className={styles.raceDate}>
-                          {formatRaceDate(nextRace.ThirdPractice.date, nextRace.ThirdPractice.time)}
-                        </Typography>
-                      </Box>
-                    )}
-
-                    {nextRace.SprintQualifying && (
-                      <Box>
-                        <Typography variant="body2" className={styles.timeLabel}>
-                          Sprint Qualifying
-                        </Typography>
-                        <Typography variant="h4" className={styles.raceDate}>
-                          {formatRaceDate(nextRace.SprintQualifying.date, nextRace.SprintQualifying.time)}
-                        </Typography>
-                      </Box>
-                    )}
-
-                    {nextRace.Sprint && (
-                      <Box>
-                        <Typography variant="body2" className={styles.timeLabel}>
-                          Sprint
-                        </Typography>
-                        <Typography variant="h4" className={styles.raceDate}>
-                          {formatRaceDate(nextRace.Sprint.date, nextRace.Sprint.time)}
-                        </Typography>
-                      </Box>
-                    )}
-
-                    {nextRace.Qualifying && (
-                      <Box>
-                        <Typography variant="body2" className={styles.timeLabel}>
-                          Qualifying
-                        </Typography>
-                        <Typography variant="h4" className={styles.raceDate}>
-                          {formatRaceDate(nextRace.Qualifying.date, nextRace.Qualifying.time)}
-                        </Typography>
-                      </Box>
-                    )}
-
-                    <Box>
-                      <Typography variant="body2" className={styles.timeLabel}>
-                        Race
-                      </Typography>
-                      <Typography variant="h4" className={styles.raceDate}>
-                        {formatRaceDate(nextRace.date, nextRace.time)}
-                      </Typography>
                     </Box>
                   </Box>
-                </Box>
+                )}
               </Box>
             </Grid>
             <Grid item xs={12} md={6} className={styles.heroMainContent}>
               <Box className={styles.heroTextContent}>
-                <Typography variant="h6" className={styles.raceLabel}>
-                  Latest Race Results
-                </Typography>
-                <Typography variant="h3" className={styles.raceName}>
-                  {raceResults.raceName}
-                </Typography>
-                <div className={styles.resultsList}>
-                  {raceResults.Results.slice(0, 10).map((result) => (
-                    <div 
-                      key={result.position} 
-                      className={styles.resultItem}
-                      style={{
-                        borderLeft: `4px solid ${teamColors[result.Constructor.name] || '#ff1801'}`
-                      }}
-                    >
-                      <Typography variant="h6" className={styles.position}>
-                        {result.position}
-                      </Typography>
-                      <Typography variant="body1" className={styles.name}>
-                        {result.Driver.givenName} {result.Driver.familyName}
-                      </Typography>
-                      <Typography variant="body1" className={styles.time}>
-                        {result.Time?.time || 'DNF'}
-                      </Typography>
+                {raceResults ? (
+                  <>
+                    <Typography variant="h6" className={styles.raceLabel}>
+                      Latest Race Results
+                    </Typography>
+                    <Typography variant="h3" className={styles.raceName}>
+                      {raceResults.raceName}
+                    </Typography>
+                    <div className={styles.resultsList}>
+                      {raceResults.Results.slice(0, 10).map((result) => (
+                        <div
+                          key={result.position}
+                          className={styles.resultItem}
+                          style={{
+                            borderLeft: `4px solid ${teamColors[result.Constructor.name] || '#ff1801'}`,
+                          }}
+                        >
+                          <Typography variant="h6" className={styles.position}>
+                            {result.position}
+                          </Typography>
+                          <Typography variant="body1" className={styles.name}>
+                            {result.Driver.givenName} {result.Driver.familyName}
+                          </Typography>
+                          <Typography variant="body1" className={styles.time}>
+                            {result.Time?.time || 'DNF'}
+                          </Typography>
+                        </div>
+                      ))}
                     </div>
-                  ))}
-                </div>
+                  </>
+                ) : (
+                  <Box sx={{ textAlign: 'center', mt: 4 }}>
+                    <Typography variant="h5" sx={{ color: '#fff' }}>
+                      No race results available yet
+                    </Typography>
+                    <Typography variant="body2" sx={{ color: '#999', mt: 1 }}>
+                      Check back after the first race of the season
+                    </Typography>
+                  </Box>
+                )}
               </Box>
             </Grid>
           </Grid>
@@ -238,4 +371,4 @@ const HomePage: React.FC = () => {
   );
 };
 
-export default HomePage; 
+export default HomePage;
