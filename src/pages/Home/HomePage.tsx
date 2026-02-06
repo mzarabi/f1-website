@@ -190,7 +190,7 @@ const HomePage: React.FC = () => {
                     </Typography>
                   </Box>
                 )}
-                {nextRace && (
+                {nextRace ? (
                   <Box
                     className={styles.nextRace}
                     onClick={() => goToRace(nextRace.round)}
@@ -315,6 +315,20 @@ const HomePage: React.FC = () => {
                           {formatRaceDate(nextRace.date, nextRace.time)}
                         </Typography>
                       </Box>
+                    </Box>
+                  </Box>
+                ) : (
+                  <Box className={styles.nextRace}>
+                    <Typography variant="h6" className={styles.raceLabel}>
+                      Next up
+                    </Typography>
+                    <Box sx={{ textAlign: 'center', mt: 4 }}>
+                      <Typography variant="h5" sx={{ color: '#fff' }}>
+                        No upcoming races
+                      </Typography>
+                      <Typography variant="body2" sx={{ color: '#999', mt: 1 }}>
+                        The season has concluded
+                      </Typography>
                     </Box>
                   </Box>
                 )}
