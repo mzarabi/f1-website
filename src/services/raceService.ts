@@ -76,19 +76,25 @@ interface RaceResultResponse {
 
 const API_BASE_URL = 'https://api.jolpi.ca/ergast/f1';
 
+const getCurrentYear = () => new Date().getFullYear();
+
 export const fetchRaces = async () => {
-  const response = await fetch(`${API_BASE_URL}/2025/races/`);
+  const year = getCurrentYear();
+  const response = await fetch(`${API_BASE_URL}/${year}/races/`);
   const data: RaceResponse = await response.json();
   return data.MRData.RaceTable.Races;
 };
 
-export const fetchRaceResult = async (round: string): Promise<RaceResult | null> => {
+export const fetchRaceResult = async (
+  round: string
+): Promise<RaceResult | null> => {
   try {
-    const response = await fetch(`${API_BASE_URL}/2025/${round}/results/`);
+    const year = getCurrentYear();
+    const response = await fetch(`${API_BASE_URL}/${year}/${round}/results/`);
     const data: RaceResultResponse = await response.json();
     return data.MRData.RaceTable.Races[0] || null;
   } catch (error) {
     console.error('Error fetching race results:', error);
     return null;
   }
-}; 
+};

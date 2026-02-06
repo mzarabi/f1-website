@@ -24,11 +24,7 @@ const TabPanel = (props: TabPanelProps) => {
       aria-labelledby={`standings-tab-${index}`}
       {...other}
     >
-      {value === index && (
-        <Box>
-          {children}
-        </Box>
-      )}
+      {value === index && <Box>{children}</Box>}
     </div>
   );
 };
@@ -58,19 +54,19 @@ const StandingsPage: React.FC = () => {
     <div className={sharedStyles.pageBackground}>
       <Container className={styles.container} maxWidth="xl" sx={{ py: 4 }}>
         <Typography variant="h2" className={styles.pageTitle}>
-          2025 Championship Standings
+          {new Date().getFullYear()} Championship Standings
         </Typography>
-        
+
         <Box>
-          <Tabs 
-            value={tabValue} 
+          <Tabs
+            value={tabValue}
             onChange={handleTabChange}
             className={styles.tabs}
             textColor="inherit"
             TabIndicatorProps={{
               style: {
-                backgroundColor: '#ff1801'
-              }
+                backgroundColor: '#ff1801',
+              },
             }}
           >
             <Tab label="Driver Standings" className={styles.tab} />
@@ -90,4 +86,4 @@ const StandingsPage: React.FC = () => {
   );
 };
 
-export default StandingsPage; 
+export default StandingsPage;

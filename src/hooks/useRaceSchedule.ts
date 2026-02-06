@@ -46,7 +46,8 @@ interface ScheduleResponse {
 }
 
 const fetchRaceSchedule = async () => {
-  const response = await fetch('https://api.jolpi.ca/ergast/f1/2025/races/');
+  const year = new Date().getFullYear();
+  const response = await fetch(`https://api.jolpi.ca/ergast/f1/${year}/races/`);
   const data: ScheduleResponse = await response.json();
   return data.MRData.RaceTable.Races;
 };
@@ -56,4 +57,4 @@ export const useRaceSchedule = () => {
     queryKey: ['raceSchedule'],
     queryFn: fetchRaces,
   });
-}; 
+};

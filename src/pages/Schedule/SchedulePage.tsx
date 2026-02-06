@@ -14,29 +14,32 @@ const SchedulePage: React.FC = () => {
   const getRaceStatus = (raceDate: string, raceTime: string) => {
     const now = new Date();
     const raceDateTime = new Date(`${raceDate}T${raceTime}`);
-    
+
     if (raceDateTime < now) {
       return 'past';
     }
-    
+
     // Find the next race
-    const futureRaces = races?.filter(race => {
-      const raceDT = new Date(`${race.date}T${race.time}`);
-      return raceDT > now;
-    }) || [];
-    
-    if (futureRaces.length > 0 && 
-        raceDate === futureRaces[0].date && 
-        raceTime === futureRaces[0].time) {
+    const futureRaces =
+      races?.filter((race) => {
+        const raceDT = new Date(`${race.date}T${race.time}`);
+        return raceDT > now;
+      }) || [];
+
+    if (
+      futureRaces.length > 0 &&
+      raceDate === futureRaces[0].date &&
+      raceTime === futureRaces[0].time
+    ) {
       return 'next';
     }
-    
+
     return 'future';
   };
 
   const formatRaceDate = (date: string) => {
     const raceDate = new Date(date);
-    
+
     const localDate = new Intl.DateTimeFormat('en-US', {
       month: 'long',
       day: 'numeric',
@@ -47,7 +50,7 @@ const SchedulePage: React.FC = () => {
 
   // Get race winner information by round
   const getRaceWinner = (round: string) => {
-    return raceWinners.find(winner => winner.round === round);
+    return raceWinners.find((winner) => winner.round === round);
   };
 
   const handleRaceClick = (round: string) => {
@@ -70,27 +73,18 @@ const SchedulePage: React.FC = () => {
     <div className={sharedStyles.pageBackground}>
       <Container maxWidth="xl" sx={{ py: 4 }}>
         <Typography variant="h2" className={styles.pageTitle}>
-          2025 Race Schedule
+          {new Date().getFullYear()} Race Schedule
         </Typography>
-        <Grid 
-          container 
-          spacing={3}
-        >
+        <Grid container spacing={3}>
           {races?.map((race) => {
             const raceStatus = getRaceStatus(race.date, race.time);
-            const winner = raceStatus === 'past' ? getRaceWinner(race.round) : null;
-            
+            const winner =
+              raceStatus === 'past' ? getRaceWinner(race.round) : null;
+
             return (
-              <Grid 
-                item 
-                xs={12} 
-                sm={6} 
-                md={4} 
-                lg={4} 
-                key={race.round}
-              >
-                <Paper 
-                  className={`${styles.raceCard} ${styles[`race${raceStatus.charAt(0).toUpperCase() + raceStatus.slice(1)}`]}`} 
+              <Grid item xs={12} sm={6} md={4} lg={4} key={race.round}>
+                <Paper
+                  className={`${styles.raceCard} ${styles[`race${raceStatus.charAt(0).toUpperCase() + raceStatus.slice(1)}`]}`}
                   elevation={0}
                   onClick={() => handleRaceClick(race.round)}
                 >
@@ -101,33 +95,35 @@ const SchedulePage: React.FC = () => {
                     {race.Circuit.circuitName}
                   </Typography>
                   <Typography variant="body1" className={styles.location}>
-                    {race.Circuit.Location.locality}, {race.Circuit.Location.country}
+                    {race.Circuit.Location.locality},{' '}
+                    {race.Circuit.Location.country}
                   </Typography>
-                  
+
                   {winner && (
                     <Box className={styles.winnerInfo}>
-                      <Chip 
-                        label={`Winner: ${winner.winnerName}`} 
+                      <Chip
+                        label={`Winner: ${winner.winnerName}`}
                         className={styles.winnerChip}
-                        sx={{ 
+                        sx={{
                           my: 1,
                           backgroundColor: 'rgba(255, 24, 1, 0.9)',
                           color: '#ffffff',
                           fontWeight: 'bold',
                           '& .MuiChip-label': {
                             padding: '0 12px',
-                          }
+                          },
                         }}
                       />
                     </Box>
                   )}
-                  
+
                   <Box className={styles.raceMainDate}>
                     <Typography variant="body2" className={styles.sessionLabel}>
                       ROUND {race.round}
                     </Typography>
                     <Typography variant="body1" className={styles.sessionTime}>
-                      {formatRaceDate(race.FirstPractice.date)} - {formatRaceDate(race.date)}
+                      {formatRaceDate(race.FirstPractice.date)} -{' '}
+                      {formatRaceDate(race.date)}
                     </Typography>
                   </Box>
                 </Paper>
@@ -140,4 +136,4 @@ const SchedulePage: React.FC = () => {
   );
 };
 
-export default SchedulePage; 
+export default SchedulePage;

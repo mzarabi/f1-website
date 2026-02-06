@@ -37,20 +37,27 @@ interface QualifyingData {
 }
 
 const fetchQualifyingResults = async (): Promise<Qualifying | null> => {
-  const initialResponse = await fetch('https://api.jolpi.ca/ergast/f1/2025/qualifying/');
+  const year = new Date().getFullYear();
+  const initialResponse = await fetch(
+    `https://api.jolpi.ca/ergast/f1/${year}/qualifying/`
+  );
   const initialData: QualifyingData = await initialResponse.json();
   const total = parseInt(initialData.MRData.total);
-  
+
   if (total === 0) return null;
-  
+
   const limit = 30;
   const offset = Math.max(0, total - limit);
-  
-  const response = await fetch(`https://api.jolpi.ca/ergast/f1/2025/qualifying/?offset=${offset}`);
+
+  const response = await fetch(
+    `https://api.jolpi.ca/ergast/f1/${year}/qualifying/?offset=${offset}`
+  );
   const data: QualifyingData = await response.json();
   const qualifyingSessions = data.MRData.RaceTable.Races;
-  
-  return qualifyingSessions.length > 0 ? qualifyingSessions[qualifyingSessions.length - 1] : null;
+
+  return qualifyingSessions.length > 0
+    ? qualifyingSessions[qualifyingSessions.length - 1]
+    : null;
 };
 
 export const useQualifyingResults = () => {
@@ -58,4 +65,4 @@ export const useQualifyingResults = () => {
     queryKey: ['qualifyingResults'],
     queryFn: fetchQualifyingResults,
   });
-}; 
+};

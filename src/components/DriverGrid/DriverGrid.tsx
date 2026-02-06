@@ -1,12 +1,12 @@
 import React from 'react';
-import { useSortedDrivers } from '../../hooks/useSortedDrivers';
 import LazyImage from '../common/LazyImage';
 import { Skeleton, Grid } from '@mui/material';
 import styles from './DriverGrid.module.css';
 import driverPhotos from '../../data/driverPhotos';
+import { useDrivers } from '../../hooks/useDrivers';
 
 const DriverGrid: React.FC = () => {
-  const { data: drivers, isLoading, error } = useSortedDrivers();
+  const { data: drivers, isLoading, error } = useDrivers();
 
   const getDriverImage = (driverId: string) => {
     return driverPhotos[driverId] || '';
@@ -19,7 +19,11 @@ const DriverGrid: React.FC = () => {
           {[...Array(20)].map((_, index) => (
             <Grid item xs={12} sm={6} md={4} lg={3} key={index}>
               <div className={styles.driverCard}>
-                <Skeleton variant="rectangular" height={200} sx={{ borderRadius: '8px' }} />
+                <Skeleton
+                  variant="rectangular"
+                  height={200}
+                  sx={{ borderRadius: '8px' }}
+                />
                 <div className={styles.driverInfo}>
                   <Skeleton width="60%" height={24} />
                   <Skeleton width="80%" height={28} />
@@ -55,7 +59,9 @@ const DriverGrid: React.FC = () => {
               <div className={styles.driverInfo}>
                 <div className={styles.driverFirstName}>{driver.givenName}</div>
                 <div className={styles.driverLastName}>{driver.familyName}</div>
-                <div className={styles.driverNumber}>#{driver.permanentNumber}</div>
+                <div className={styles.driverNumber}>
+                  #{driver.permanentNumber}
+                </div>
               </div>
             </div>
           </Grid>
@@ -65,4 +71,4 @@ const DriverGrid: React.FC = () => {
   );
 };
 
-export default DriverGrid; 
+export default DriverGrid;
