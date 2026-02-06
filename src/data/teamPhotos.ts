@@ -8,7 +8,8 @@ const teamPhotos: Record<string, string> = {
   williams: '/assets/teams/williams.png',
   rb: '/assets/teams/racing-bulls.png',
   haas: '/assets/teams/haas.png',
-  sauber: '/assets/teams/sauber.png',
+  audi: '/assets/teams/audi.png',
+  cadillac: '/assets/teams/cadillac.png',
 };
 
-export default teamPhotos; 
+export default teamPhotos;

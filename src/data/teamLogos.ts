@@ -9,6 +9,8 @@ const teamLogos: Record<string, string> = {
   rb: '/assets/logos/racing-bulls.png',
   haas: '/assets/logos/haas.png',
   sauber: '/assets/logos/kick_sauber.png',
+  audi: '/assets/logos/audi.png',
+  cadillac: '/assets/logos/cadillac.png',
 };
 
-export default teamLogos; 
+export default teamLogos;
