@@ -1,63 +1,118 @@
 .appBar {
-    background-color: #b40600 !important;
-    position: sticky;
-    top: 0;
-    z-index: 1000;
+  background: transparent !important;
+  background-color: transparent !important;
+  background-image: none !important;
+  box-shadow: none !important;
+  position: sticky;
+  top: 0;
+  z-index: 1000;
+  padding-top: 0;
+  padding-bottom: 0;
 }
 
 .container {
-    width: 100%;
-    min-height: 64px !important;
+  width: 100%;
+  min-height: 72px !important;
+}
+
+.toolbar {
+  min-height: 72px !important;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 24px;
+  padding: 0 1rem !important;
+  background:
+    radial-gradient(
+      circle at top right,
+      rgba(255, 24, 1, 0.22),
+      transparent 48%
+    ),
+    linear-gradient(130deg, rgba(22, 24, 30, 0.95), rgba(12, 14, 20, 0.9));
+  backdrop-filter: blur(8px);
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.32);
 }
 
 .desktopLogo {
-    margin-left: 16px;
-    display: none;
+  margin-left: 8px;
+  display: none;
+  cursor: pointer;
 }
 
 .logoImage {
-    height: 90px;
-    width: auto;
+  height: 52px;
+  width: auto;
+  filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.35));
 }
 
 .mobileLogoImage {
-    height: 50px;
-    width: auto;
-    padding: 6px 0;
+  height: 42px;
+  width: auto;
+  padding: 4px 0;
 }
 
 .mobileMenuContainer {
-    display: flex;
+  display: flex;
+}
+
+.mobileMenuButton {
+  border: 1px solid rgba(255, 255, 255, 0.16) !important;
+  background: rgba(255, 255, 255, 0.06) !important;
 }
 
 .mobileLogo {
-    flex-grow: 1;
-    display: flex;
-    justify-content: flex-end;
+  flex-grow: 1;
+  display: flex;
+  justify-content: flex-end;
+  cursor: pointer;
 }
 
 .desktopNavContainer {
-    flex-grow: 1;
-    display: none;
-    justify-content: flex-end;
-    margin-right: 16px;
+  flex-grow: 1;
+  display: none;
+  justify-content: flex-end;
+  align-items: center;
+  margin-right: 8px;
+  gap: 0.5rem;
 }
 
-/* Media queries */
+.seasonBadge {
+  margin-left: 0.4rem !important;
+  border-radius: 999px;
+  padding: 0.34rem 0.74rem;
+  font-size: 0.72rem !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.08em;
+  color: rgba(255, 255, 255, 0.78);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.06);
+}
+
 @media (min-width: 600px) {
-    .desktopLogo {
-        display: flex !important;
-    }
+  .desktopLogo {
+    display: flex !important;
+  }
 
-    .mobileMenuContainer {
-        display: none !important;
-    }
+  .mobileMenuContainer {
+    display: none !important;
+  }
 
-    .mobileLogo {
-        display: none !important;
-    }
+  .mobileLogo {
+    display: none !important;
+  }
 
-    .desktopNavContainer {
-        display: flex !important;
-    }
+  .desktopNavContainer {
+    display: flex !important;
+  }
+}
+
+@media (max-width: 600px) {
+  .appBar {
+    padding-top: 0;
+    padding-bottom: 0;
+  }
+
+  .toolbar {
+    min-height: 64px !important;
+    border-radius: 18px;
+    padding: 0 0.75rem !important;
+  }
 }

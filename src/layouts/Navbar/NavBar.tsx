@@ -1,5 +1,12 @@
 import React, { useState } from 'react';
-import { AppBar, Box, Toolbar, IconButton, Container } from '@mui/material';
+import {
+  AppBar,
+  Box,
+  Toolbar,
+  IconButton,
+  Container,
+  Typography,
+} from '@mui/material';
 import MenuIcon from '@mui/icons-material/Menu';
 import { useNavigate, useLocation } from 'react-router-dom';
 import logo from '../../assets/logo.png';
@@ -25,6 +32,11 @@ const NavBar: React.FC = () => {
   const navigate = useNavigate();
   const location = useLocation();
   const [isDrawerOpen, setIsDrawerOpen] = useState<boolean>(false);
+  const currentYear = new Date().getFullYear();
+
+  const activePath = location.pathname.startsWith('/race/')
+    ? '/schedule'
+    : location.pathname;
 
   const handleDrawerToggle = (isOpen: boolean) => () => {
     setIsDrawerOpen(isOpen);
@@ -38,7 +50,7 @@ const NavBar: React.FC = () => {
   return (
     <AppBar position="sticky" className={styles.appBar}>
       <Container maxWidth="xl" className={styles.container}>
-        <Toolbar disableGutters>
+        <Toolbar disableGutters className={styles.toolbar}>
           <Box className={styles.desktopLogo} onClick={() => navigateTo('/')}>
             <img src={logo} alt="F1 logo" className={styles.logoImage} />
           </Box>
@@ -49,6 +61,7 @@ const NavBar: React.FC = () => {
               aria-label="menu"
               onClick={handleDrawerToggle(true)}
               color="inherit"
+              className={styles.mobileMenuButton}
             >
               <MenuIcon fontSize="large" />
             </IconButton>
@@ -58,7 +71,7 @@ const NavBar: React.FC = () => {
               onClose={handleDrawerToggle(false)}
               items={NAV_ITEMS}
               onNavigate={navigateTo}
-              activeItem={location.pathname}
+              activeItem={activePath}
             />
           </Box>
 
@@ -67,11 +80,14 @@ const NavBar: React.FC = () => {
           </Box>
 
           <Box className={styles.desktopNavContainer}>
-            <DesktopNavItems 
-              items={NAV_ITEMS} 
-              onNavigate={navigateTo} 
-              activeItem={location.pathname}
+            <DesktopNavItems
+              items={NAV_ITEMS}
+              onNavigate={navigateTo}
+              activeItem={activePath}
             />
+            <Typography className={styles.seasonBadge}>
+              {currentYear}
+            </Typography>
           </Box>
         </Toolbar>
       </Container>

@@ -1,8 +1,5 @@
 import React from 'react';
-import {
-  IconButton,
-  Typography,
-} from '@mui/material';
+import { IconButton, Typography } from '@mui/material';
 import styles from './NavItems.module.css';
 
 interface NavItem {
@@ -16,10 +13,10 @@ interface DesktopNavItemsProps {
   activeItem: string;
 }
 
-const DesktopNavItems: React.FC<DesktopNavItemsProps> = ({ 
-  items, 
+const DesktopNavItems: React.FC<DesktopNavItemsProps> = ({
+  items,
   onNavigate,
-  activeItem 
+  activeItem,
 }) => {
   return (
     <>
@@ -28,11 +25,11 @@ const DesktopNavItems: React.FC<DesktopNavItemsProps> = ({
           key={item.path}
           onClick={() => onNavigate(item.path)}
           disableRipple={true}
-          className={activeItem === item.path ? styles.activeNavButton : ''}
+          className={styles.navIconButton}
         >
           <Typography
             variant="h6"
-            className={styles.navButton}
+            className={`${styles.navButton} ${activeItem === item.path ? styles.activeNavButton : ''}`}
           >
             {item.label}
           </Typography>
