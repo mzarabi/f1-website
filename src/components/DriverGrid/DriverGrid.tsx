@@ -12,6 +12,22 @@ const DriverGrid: React.FC = () => {
     return driverPhotos[driverId] || '';
   };
 
+  const getDriverTag = (
+    code: string,
+    givenName: string,
+    familyName: string
+  ) => {
+    if (code) {
+      return code;
+    }
+
+    return `${givenName[0] || ''}${familyName[0] || ''}`.toUpperCase();
+  };
+
+  const getDriverAge = (dateOfBirth: string) => {
+    return new Date().getFullYear() - new Date(dateOfBirth).getFullYear();
+  };
+
   if (isLoading) {
     return (
       <div className={styles.gridContainer}>
@@ -51,16 +67,45 @@ const DriverGrid: React.FC = () => {
         {drivers.map((driver) => (
           <Grid item xs={12} sm={6} md={4} lg={3} key={driver.driverId}>
             <div className={styles.driverCard}>
-              <LazyImage
-                src={getDriverImage(driver.driverId)}
-                alt={`${driver.givenName} ${driver.familyName}`}
-                className={styles.driverImage}
-              />
+              <div className={styles.driverMedia}>
+                {getDriverImage(driver.driverId) ? (
+                  <LazyImage
+                    src={getDriverImage(driver.driverId)}
+                    alt={`${driver.givenName} ${driver.familyName}`}
+                    className={styles.driverImage}
+                  />
+                ) : (
+                  <div className={styles.driverFallback}>
+                    {getDriverTag(
+                      driver.code,
+                      driver.givenName,
+                      driver.familyName
+                    )}
+                  </div>
+                )}
+              </div>
+
+              <div className={styles.cardTopRow}>
+                <span className={styles.driverCode}>
+                  {getDriverTag(
+                    driver.code,
+                    driver.givenName,
+                    driver.familyName
+                  )}
+                </span>
+                <span className={styles.driverAge}>
+                  Age {getDriverAge(driver.dateOfBirth)}
+                </span>
+              </div>
+
               <div className={styles.driverInfo}>
                 <div className={styles.driverFirstName}>{driver.givenName}</div>
                 <div className={styles.driverLastName}>{driver.familyName}</div>
-                <div className={styles.driverNumber}>
-                  #{driver.permanentNumber}
+                <div className={styles.metaRow}>
+                  <div className={styles.driverNumber}>
+                    #{driver.permanentNumber || '--'}
+                  </div>
+                  <div className={styles.nationality}>{driver.nationality}</div>
                 </div>
               </div>
             </div>

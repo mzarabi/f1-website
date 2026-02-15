@@ -107,10 +107,6 @@ const SchedulePage: React.FC = () => {
             <Typography variant="h2" className={styles.pageTitle}>
               {new Date().getFullYear()} Race Calendar
             </Typography>
-            <Typography variant="body1" className={styles.subtitle}>
-              Track every round with quick race detail access and live season
-              progress.
-            </Typography>
           </Box>
 
           <Box className={styles.summaryStrip}>
