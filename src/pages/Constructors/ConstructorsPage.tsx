@@ -22,7 +22,7 @@ const ConstructorsPage: React.FC = () => {
 
   return (
     <div className={sharedStyles.pageBackground}>
-      <Container maxWidth="xl" sx={{ py: 5 }}>
+      <Container maxWidth="xl" sx={{ py: 4 }}>
         <Box className={styles.heroHeader}>
           <Box>
             <Typography variant="overline" className={styles.kicker}>

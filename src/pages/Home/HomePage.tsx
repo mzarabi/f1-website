@@ -50,20 +50,33 @@ const HomePage: React.FC = () => {
     isResultsLoading;
   const hasError = driverError || constructorError || raceError || resultsError;
 
-  const formatRaceDate = (date: string, time: string) => {
-    const raceDate = new Date(`${date}T${time}`);
-
-    const localDate = new Intl.DateTimeFormat('en-US', {
+  const formatSessionDay = (date: string, time: string) => {
+    return new Intl.DateTimeFormat('en-US', {
       weekday: 'short',
+      timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+    }).format(new Date(`${date}T${time}`));
+  };
+
+  const formatSessionTime = (date: string, time: string) => {
+    return new Intl.DateTimeFormat('en-US', {
       month: 'short',
       day: 'numeric',
       hour: '2-digit',
       minute: '2-digit',
       hour12: false,
       timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone,
-    }).format(raceDate);
+    }).format(new Date(`${date}T${time}`));
+  };
 
-    return localDate;
+  const getCountdownText = (date: string, time: string) => {
+    const raceDate = new Date(`${date}T${time}`);
+    const daysDiff = Math.ceil(
+      (raceDate.getTime() - Date.now()) / (1000 * 60 * 60 * 24)
+    );
+
+    if (daysDiff <= 0) return 'Today';
+    if (daysDiff === 1) return 'In 1 day';
+    return `In ${daysDiff} days`;
   };
 
   const getUpcomingSessions = () => {
@@ -135,16 +148,6 @@ const HomePage: React.FC = () => {
   const currentYear = new Date().getFullYear();
   const isPreSeason =
     standingsSeason && parseInt(standingsSeason) < currentYear;
-  const driverLeader = driverStandings[0];
-  const constructorLeader = constructorStandings[0];
-  const driverTeamColor =
-    teamColors[driverLeader.Constructors[0]?.name] || '#ff1801';
-  const constructorTeamColor =
-    teamColors[constructorLeader.Constructor.name] || '#ff1801';
-  const championshipHeading =
-    isPreSeason && standingsSeason
-      ? `${standingsSeason} Championship Results`
-      : `${currentYear} Championship`;
 
   if (isLoading) {
     return (
@@ -200,125 +203,164 @@ const HomePage: React.FC = () => {
     );
   }
 
+  const driverLeader = driverStandings[0];
+  const constructorLeader = constructorStandings[0];
+  const driverTeamColor =
+    teamColors[driverLeader.Constructors[0]?.name] || '#ff1801';
+  const constructorTeamColor =
+    teamColors[constructorLeader.Constructor.name] || '#ff1801';
+  const championshipHeading =
+    isPreSeason && standingsSeason
+      ? `${standingsSeason} Championship Results`
+      : `${currentYear} Championship`;
+  const upcomingSessions = getUpcomingSessions();
+
   return (
     <div className={sharedStyles.pageBackground}>
       <Box className={styles.hero}>
         <Container maxWidth="xl">
-          <Grid container spacing={3}>
-            <Grid item xs={12} md={6} className={styles.heroMainContent}>
-              <Box className={styles.leftColumnStack}>
+          <Box className={styles.pageHero}>
+            <Typography variant="overline" className={styles.heroKicker}>
+              FIA Formula 1 World Championship
+            </Typography>
+            <Typography variant="h2" className={styles.heroTitle}>
+              Championship Overview
+            </Typography>
+
+            <Grid
+              container
+              spacing={2}
+              className={styles.heroStatGrid}
+              sx={{ m: 0, width: '100%' }}
+            >
+              <Grid item xs={12} md={4}>
                 <Box
-                  className={styles.championshipSnapshot}
+                  className={`${styles.heroStatCard} ${styles.heroNextUpCard}`}
+                  onClick={() => nextRace && goToRace(nextRace.round)}
+                >
+                  <Typography className={styles.heroCardLabel}>
+                    Next Up
+                  </Typography>
+                  <Typography className={styles.heroCardTitle}>
+                    {nextRace ? nextRace.raceName : 'No upcoming races'}
+                  </Typography>
+                  <Typography className={styles.heroCardMeta}>
+                    {nextRace
+                      ? `${nextRace.Circuit.Location.locality}, ${nextRace.Circuit.Location.country}`
+                      : 'Season complete'}
+                  </Typography>
+                  {nextRace && (
+                    <Typography
+                      component="span"
+                      className={styles.heroCardPill}
+                    >
+                      {getCountdownText(nextRace.date, nextRace.time)}
+                    </Typography>
+                  )}
+                </Box>
+              </Grid>
+
+              <Grid item xs={12} md={4}>
+                <Box
+                  className={`${styles.heroStatCard} ${styles.heroChampionCard}`}
                   onClick={goToStandings}
                 >
-                  <Typography variant="h6" className={styles.raceLabel}>
-                    {championshipHeading}
+                  <Typography className={styles.heroCardLabel}>
+                    Driver Champion
                   </Typography>
-
-                  <Box
-                    className={styles.snapshotRow}
-                    style={{
-                      background: `linear-gradient(135deg, rgba(${hexToRgb(driverTeamColor)}, 0.2) 0%, rgba(${hexToRgb(driverTeamColor)}, 0.06) 100%)`,
-                      borderColor: `rgba(${hexToRgb(driverTeamColor)}, 0.42)`,
-                    }}
+                  <Typography className={styles.heroCardTitle}>
+                    {driverLeader.Driver.givenName}{' '}
+                    {driverLeader.Driver.familyName}
+                  </Typography>
+                  <Typography className={styles.heroCardMeta}>
+                    {driverLeader.Constructors[0]?.name}
+                  </Typography>
+                  <Typography
+                    className={styles.heroCardPoints}
+                    style={{ color: driverTeamColor }}
                   >
-                    <Box>
-                      <Typography className={styles.snapshotLabel}>
-                        Driver Champion
-                      </Typography>
-                      <Typography className={styles.snapshotName}>
-                        {driverLeader.Driver.givenName}{' '}
-                        {driverLeader.Driver.familyName}
-                      </Typography>
-                    </Box>
-                    <Typography
-                      className={styles.snapshotPoints}
-                      style={{
-                        color: driverTeamColor,
-                      }}
-                    >
-                      {driverLeader.points}
-                    </Typography>
-                  </Box>
-
-                  <Box className={styles.snapshotDivider} />
-
-                  <Box
-                    className={styles.snapshotRow}
-                    style={{
-                      background: `linear-gradient(135deg, rgba(${hexToRgb(constructorTeamColor)}, 0.2) 0%, rgba(${hexToRgb(constructorTeamColor)}, 0.06) 100%)`,
-                      borderColor: `rgba(${hexToRgb(constructorTeamColor)}, 0.42)`,
-                    }}
-                  >
-                    <Box>
-                      <Typography className={styles.snapshotLabel}>
-                        Constructor Champion
-                      </Typography>
-                      <Typography className={styles.snapshotName}>
-                        {constructorLeader.Constructor.name}
-                      </Typography>
-                    </Box>
-                    <Typography
-                      className={styles.snapshotPoints}
-                      style={{
-                        color: constructorTeamColor,
-                      }}
-                    >
-                      {constructorLeader.points}
-                    </Typography>
-                  </Box>
+                    {driverLeader.points} PTS
+                  </Typography>
                 </Box>
+              </Grid>
+
+              <Grid item xs={12} md={4}>
+                <Box
+                  className={`${styles.heroStatCard} ${styles.heroChampionCard}`}
+                  onClick={goToStandings}
+                >
+                  <Typography className={styles.heroCardLabel}>
+                    Constructor Champion
+                  </Typography>
+                  <Typography className={styles.heroCardTitle}>
+                    {constructorLeader.Constructor.name}
+                  </Typography>
+                  <Typography className={styles.heroCardMeta}>
+                    {constructorLeader.Constructor.nationality}
+                  </Typography>
+                  <Typography
+                    className={styles.heroCardPoints}
+                    style={{ color: constructorTeamColor }}
+                  >
+                    {constructorLeader.points} PTS
+                  </Typography>
+                </Box>
+              </Grid>
+            </Grid>
+          </Box>
+
+          <Grid container spacing={3}>
+            <Grid item xs={12} md={6} className={styles.heroMainContent}>
+              <Box className={styles.heroTextContent}>
+                <Typography variant="h6" className={styles.raceLabel}>
+                  {nextRace ? 'Weekend Timeline' : championshipHeading}
+                </Typography>
+                <Typography variant="h3" className={styles.raceName}>
+                  {nextRace ? nextRace.raceName : 'No upcoming races'}
+                </Typography>
+                <Typography variant="body1" className={styles.raceLocation}>
+                  {nextRace
+                    ? `${nextRace.Circuit.Location.locality}, ${nextRace.Circuit.Location.country}`
+                    : 'The season has concluded'}
+                </Typography>
 
                 {nextRace ? (
-                  <Box
-                    className={styles.nextRace}
-                    onClick={() => goToRace(nextRace.round)}
-                  >
-                    <Typography variant="h6" className={styles.raceLabel}>
-                      Next up
-                    </Typography>
-                    <Typography variant="h3" className={styles.raceName}>
-                      {nextRace.raceName}
-                    </Typography>
-                    <Typography variant="body1" className={styles.raceLocation}>
-                      {nextRace.Circuit.Location.locality},{' '}
-                      {nextRace.Circuit.Location.country}
-                    </Typography>
+                  <Box className={styles.raceTimes}>
+                    <Box className={styles.timelineMetaRow}>
+                      <Typography className={styles.timelineMetaItem}>
+                        Round {nextRace.round}
+                      </Typography>
+                      {(nextRace.Sprint || nextRace.SprintQualifying) && (
+                        <Typography className={styles.timelineMetaItem}>
+                          Sprint Weekend
+                        </Typography>
+                      )}
+                      <Typography className={styles.timelineMetaItem}>
+                        {Intl.DateTimeFormat().resolvedOptions().timeZone}
+                      </Typography>
+                    </Box>
 
-                    <Box className={styles.raceTimes}>
-                      {getUpcomingSessions().map((session) => (
-                        <Box key={session.key} className={styles.sessionRow}>
-                          <Typography
-                            variant="body2"
-                            className={styles.timeLabel}
-                          >
-                            {session.label}
-                          </Typography>
-                          <Typography
-                            variant="body2"
-                            className={styles.raceDate}
-                          >
-                            {formatRaceDate(session.date!, session.time!)}
-                          </Typography>
-                        </Box>
-                      ))}
-                    </Box>
+                    {upcomingSessions.map((session, index) => (
+                      <Box
+                        key={session.key}
+                        className={`${styles.sessionRow} ${index === 0 ? styles.nextSessionRow : ''}`}
+                      >
+                        <Typography
+                          variant="body2"
+                          className={styles.timeLabel}
+                        >
+                          {session.label}
+                        </Typography>
+                        <Typography className={styles.sessionDayChip}>
+                          {formatSessionDay(session.date!, session.time!)}
+                        </Typography>
+                        <Typography variant="body2" className={styles.raceDate}>
+                          {formatSessionTime(session.date!, session.time!)}
+                        </Typography>
+                      </Box>
+                    ))}
                   </Box>
-                ) : (
-                  <Box className={styles.nextRace}>
-                    <Typography variant="h6" className={styles.raceLabel}>
-                      Next up
-                    </Typography>
-                    <Box sx={{ textAlign: 'center', mt: 4 }}>
-                      <Typography variant="h5" sx={{ color: '#fff' }}>
-                        No upcoming races
-                      </Typography>
-                      <Typography variant="body2" sx={{ color: '#999', mt: 1 }}>
-                        The season has concluded
-                      </Typography>
-                    </Box>
-                  </Box>
-                )}
+                ) : null}
               </Box>
             </Grid>
             <Grid item xs={12} md={6} className={styles.heroMainContent}>
