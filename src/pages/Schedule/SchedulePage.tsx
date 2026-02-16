@@ -195,17 +195,6 @@ const SchedulePage: React.FC = () => {
                     </Box>
                   )}
 
-                  {!winner && raceStatus !== 'past' && (
-                    <Box className={styles.winnerInfo}>
-                      <Typography className={styles.winnerLabel}>
-                        Countdown
-                      </Typography>
-                      <Typography className={styles.winnerName}>
-                        {getDaysUntilRace(race.date, race.time)}
-                      </Typography>
-                    </Box>
-                  )}
-
                   <Box className={styles.raceMainDate}>
                     <Typography variant="body2" className={styles.sessionLabel}>
                       Weekend Window
