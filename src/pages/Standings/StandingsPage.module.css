@@ -1,130 +1,204 @@
-.pageTitle {
-  color: #ffffff;
-  margin: 0 0 2rem !important;
-  font-weight: 700 !important;
-  text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
-  text-align: center;
-  width: 100%;
+
+.heroHeader {
+  margin-bottom: 2rem;
+  padding: 2rem;
+  border-radius: 24px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background:
+    radial-gradient(
+      circle at top right,
+      rgba(255, 24, 1, 0.18),
+      transparent 45%
+    ),
+    linear-gradient(140deg, rgba(16, 16, 20, 0.92), rgba(8, 8, 12, 0.82));
 }
 
-.loadingText {
+.kicker {
+  color: rgba(255, 255, 255, 0.7) !important;
+  letter-spacing: 0.12em !important;
+  font-weight: 600 !important;
+}
+
+.pageTitle {
   color: #ffffff;
-  text-align: center;
-  margin-top: 4rem !important;
+  margin: 0.35rem 0 0.6rem !important;
+  font-weight: 800 !important;
+  letter-spacing: 0.01em;
+  text-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+}
+
+.subtitle {
+  color: rgba(255, 255, 255, 0.78) !important;
+  font-size: 1.05rem !important;
+  max-width: 720px;
+}
+
+.summaryStrip {
+  margin-top: 1.25rem;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(120px, 1fr));
+  gap: 0.75rem;
+}
+
+.summaryItem {
+  border-radius: 14px;
+  padding: 0.9rem 1rem;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: linear-gradient(
+    170deg,
+    rgba(255, 255, 255, 0.06),
+    rgba(255, 255, 255, 0.02)
+  );
+}
+
+.summaryValue {
+  color: #ffffff !important;
+  font-size: 1.35rem !important;
+  line-height: 1 !important;
+  font-weight: 800 !important;
+}
+
+.summaryLabel {
+  margin-top: 0.25rem !important;
+  color: rgba(255, 255, 255, 0.68) !important;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  font-size: 0.7rem !important;
+  font-weight: 600 !important;
+}
+
+.controlsBar {
+  margin: 0 auto 1rem;
+  padding: 0.8rem;
+  border-radius: 18px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: linear-gradient(
+    145deg,
+    rgba(16, 20, 28, 0.94),
+    rgba(10, 12, 20, 0.92)
+  );
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
 }
 
 .tabs {
-  min-height: 48px;
-  width: 100%;
-  max-width: 800px;
-  margin-left: auto;
-  margin-right: auto;
+  min-height: 44px;
+}
+
+.tabs :global(.MuiTabs-flexContainer) {
+  gap: 0.5rem;
 }
 
 .tab {
-  color: rgba(255, 255, 255, 0.7) !important;
-  font-weight: 600 !important;
+  color: rgba(255, 255, 255, 0.74) !important;
+  font-weight: 700 !important;
   text-transform: none !important;
-  font-size: 1.1rem !important;
-  min-height: 48px !important;
-  padding: 0 2rem !important;
+  font-size: 0.95rem !important;
+  min-height: 40px !important;
+  border-radius: 999px !important;
+  padding: 0.35rem 0.9rem !important;
+  border: 1px solid transparent !important;
 }
 
 .tab:global(.Mui-selected) {
-  color: #ff1801 !important;
+  color: #fff3f1 !important;
+  border-color: rgba(255, 101, 88, 0.5) !important;
+  background: linear-gradient(
+    110deg,
+    rgba(255, 42, 18, 0.82),
+    rgba(255, 110, 0, 0.72)
+  );
 }
 
-.standingsList {
-  display: flex;
-  flex-direction: column;
-  gap: 1rem;
+.yearControl {
+  min-width: 95px;
 }
 
-.standingsItem {
-  display: flex;
-  align-items: center;
-  padding: 1.5rem;
-  background: linear-gradient(145deg, rgba(25, 25, 25, 0.95), rgba(20, 20, 20, 0.95)) !important;
-  border-radius: 16px;
-  transition: all 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
-  border: 1px solid rgba(255, 255, 255, 0.1);
+.yearSelect {
+  color: #fff !important;
+  font-size: 0.95rem !important;
 }
 
-.standingsItem:hover {
-  transform: translateX(8px);
-  background: linear-gradient(145deg, rgba(28, 28, 28, 0.95), rgba(22, 22, 22, 0.95)) !important;
-  border-color: rgba(255, 255, 255, 0.15);
+.yearSelect :global(.MuiOutlinedInput-notchedOutline) {
+  border-color: rgba(255, 255, 255, 0.24) !important;
+  border-radius: 12px;
 }
 
-.position {
-  color: #ff1801 !important;
-  font-size: 2rem !important;
-  font-weight: 700 !important;
-  min-width: 3rem;
-  text-align: center;
-  margin-right: 2rem !important;
+.yearSelect:hover :global(.MuiOutlinedInput-notchedOutline),
+.yearSelect:global(.Mui-focused) :global(.MuiOutlinedInput-notchedOutline) {
+  border-color: rgba(255, 101, 88, 0.55) !important;
 }
 
-.driverInfo,
-.constructorInfo {
-  flex: 1;
+.yearSelect :global(.MuiSvgIcon-root) {
+  color: #ff7137 !important;
 }
 
-.name {
-  color: #ffffff !important;
-  font-size: 1.25rem !important;
-  font-weight: 600 !important;
-  margin-bottom: 0.25rem !important;
-}
+@media (max-width: 960px) {
+  .heroHeader {
+    padding: 1.4rem;
+  }
 
-.constructor {
-  color: rgba(255, 255, 255, 0.7) !important;
-  font-size: 1rem !important;
-}
+  .pageTitle {
+    font-size: 2.5rem !important;
+  }
 
-.points {
-  color: #ffffff !important;
-  font-size: 1.25rem !important;
-  font-weight: 600 !important;
-  background: rgba(255, 24, 1, 0.15);
-  padding: 0.5rem 1.25rem;
-  border-radius: 24px;
-  min-width: 100px;
-  text-align: center;
-}
+  .summaryStrip {
+    grid-template-columns: repeat(3, minmax(90px, 1fr));
+  }
 
-.container {
-  padding-left: 0 !important;
+  .controlsBar {
+    flex-direction: column;
+    align-items: flex-start;
+  }
 }
 
 @media (max-width: 600px) {
+  .heroHeader {
+    padding: 1.15rem;
+    border-radius: 18px;
+  }
+
+  .kicker {
+    font-size: 0.66rem !important;
+  }
+
   .pageTitle {
     font-size: 2rem !important;
-    margin-bottom: 1.5rem !important;
+  }
+
+  .subtitle {
+    font-size: 0.95rem !important;
+  }
+
+  .summaryStrip {
+    grid-template-columns: 1fr;
+  }
+
+  .summaryItem {
+    padding: 0.8rem 0.9rem;
+  }
+
+  .controlsBar {
+    padding: 0.65rem;
+    border-radius: 14px;
+  }
+
+  .tabs {
+    width: 100%;
+  }
+
+  .tabs :global(.MuiTabs-flexContainer) {
+    display: grid;
+    grid-template-columns: 1fr;
   }
 
   .tab {
-    font-size: 1rem !important;
-    padding: 0 1rem !important;
+    justify-content: flex-start !important;
   }
 
-  .standingsItem {
-    padding: 1rem;
+  .yearControl {
+    width: 100%;
   }
-
-  .position {
-    font-size: 1.5rem !important;
-    min-width: 2.5rem;
-    margin-right: 1rem !important;
-  }
-
-  .name {
-    font-size: 1.1rem !important;
-  }
-
-  .points {
-    font-size: 1.1rem !important;
-    padding: 0.4rem 1rem;
-    min-width: 80px;
-  }
-} 
+}
