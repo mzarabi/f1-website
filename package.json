@@ -34,15 +34,5 @@
     "globals": "^17.6.0",
     "prettier": "3.8.3",
     "vite": "^8.0.16"
-  },
-  "pnpm": {
-    "ignoredBuiltDependencies": [
-      "@swc/core",
-      "esbuild"
-    ],
-    "onlyBuiltDependencies": [
-      "@swc/core",
-      "esbuild"
-    ]
   }
 }
