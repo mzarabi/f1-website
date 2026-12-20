@@ -100,3 +100,14 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+/* A column whose panel fills the row's height. */
+.fill,
+.fill > .panel {
+  display: flex;
+  flex-direction: column;
+}
+
+.fill > .panel {
+  flex: 1;
+}

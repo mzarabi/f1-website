@@ -4,12 +4,12 @@ import PointsChart from '../PointsChart/PointsChart';
 import QueryState from '../QueryState/QueryState';
 import StatGrid from '../StatGrid/StatGrid';
 
-/** Off-season summary of the title fight. */
+/** How the drivers' title fight has unfolded. */
 const SeasonRecap = () => {
   const standings = useDriverStandings();
   const season = standings.data?.season;
   const results = useSeasonResults(season);
-  const [champion, runnerUp] = standings.data?.items ?? [];
+  const [leader, second] = standings.data?.items ?? [];
   const rounds = results.data ?? [];
 
   const winners = rounds.flatMap((round) =>
@@ -30,11 +30,10 @@ const SeasonRecap = () => {
           {
             label: 'Title margin',
             value:
-              champion && runnerUp
-                ? `${Number(champion.points) - Number(runnerUp.points)} pts`
+              leader && second
+                ? `${Number(leader.points) - Number(second.points)} pts`
                 : '-',
           },
-          { label: 'Champion wins', value: champion?.wins ?? '-' },
           {
             label: 'Different winners',
             value: new Set(winners.map((w) => w.Driver.driverId)).size,
@@ -42,8 +41,9 @@ const SeasonRecap = () => {
           { label: 'Races', value: rounds.length },
         ]}
       />
-      <h3>Title fight: top five</h3>
-      <PointsChart rounds={rounds} series={series} />
+      <div style={{ marginTop: '1.25rem' }}>
+        <PointsChart rounds={rounds} series={series} />
+      </div>
     </QueryState>
   );
 };

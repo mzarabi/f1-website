@@ -1,8 +1,11 @@
-import { Box, Container, Typography, Grid } from '@mui/material';
+import { Container } from '@mui/material';
 import { Link } from 'react-router-dom';
+import FeatureCard from '../../components/FeatureCard/FeatureCard';
 import QueryState from '../../components/QueryState/QueryState';
 import SeasonRecap from '../../components/SeasonRecap/SeasonRecap';
-import ResultsList from '../../components/ResultsList/ResultsList';
+import { Panel } from '../../components/StatGrid/StatGrid';
+import layout from '../../components/StatGrid/StatGrid.module.css';
+import driverPhotos from '../../data/driverPhotos';
 import { getTeam } from '../../data/teams';
 import {
   useConstructorStandings,
@@ -10,52 +13,46 @@ import {
   useLatestRace,
   useSchedule,
 } from '../../hooks/queries';
+import type { Race } from '../../types/f1';
 import {
   formatCountdown,
   formatShortDateTime,
   formatWeekday,
   toDate,
 } from '../../utils/date';
-import { findNextRace, getSessions, hasSprint } from '../../utils/race';
+import {
+  findNextRace,
+  formatResultTime,
+  getSessions,
+  hasSprint,
+} from '../../utils/race';
 import styles from './HomePage.module.css';
 import sharedStyles from '../../styles/shared.module.css';
 
-interface LeaderCardProps {
-  label: string;
-  title?: string;
-  meta?: string;
-  points?: string;
-  teamId?: string;
-  to: string;
-}
-
-const LeaderCard = ({
-  label,
-  title,
-  meta,
-  points,
-  teamId,
-  to,
-}: LeaderCardProps) => (
-  <Box
-    component={Link}
-    to={to}
-    className={`${styles.heroStatCard} ${styles.heroChampionCard}`}
-  >
-    <Typography className={styles.heroCardLabel}>{label}</Typography>
-    <Typography className={styles.heroCardTitle}>
-      {title ?? 'No standings yet'}
-    </Typography>
-    <Typography className={styles.heroCardMeta}>{meta}</Typography>
-    {points && (
-      <Typography
-        className={styles.heroCardPoints}
-        style={{ color: getTeam(teamId).color ?? '#ff1801' }}
-      >
-        {points} PTS
-      </Typography>
-    )}
-  </Box>
+const NextRace = ({ race }: { race: Race }) => (
+  <Link to={`/race/${race.round}`} className={styles.next}>
+    <div>
+      <p className={styles.kicker}>
+        Next up · Round {race.round}
+        {hasSprint(race) && ' · Sprint weekend'}
+      </p>
+      <h2>{race.raceName}</h2>
+      <p>
+        {race.Circuit.Location.locality}, {race.Circuit.Location.country}
+      </p>
+    </div>
+    <ul>
+      {getSessions(race)
+        .filter((session) => toDate(session) > new Date())
+        .map((session) => (
+          <li key={session.key}>
+            <strong>{session.label}</strong>
+            {formatWeekday(session)} · {formatShortDateTime(session)}
+          </li>
+        ))}
+    </ul>
+    <span className={styles.countdown}>{formatCountdown(race)}</span>
+  </Link>
 );
 
 const HomePage = () => {
@@ -65,209 +62,104 @@ const HomePage = () => {
   const latest = useLatestRace();
 
   const nextRace = findNextRace(schedule.data?.items ?? []);
-  const nextLocation =
-    nextRace &&
-    `${nextRace.Circuit.Location.locality}, ${nextRace.Circuit.Location.country}`;
-  const upcomingSessions = nextRace
-    ? getSessions(nextRace).filter((session) => toDate(session) > new Date())
-    : [];
-
-  const currentYear = new Date().getFullYear();
-  const standingsSeason = drivers.data?.season;
-  const isPreviousSeason =
-    standingsSeason !== undefined && standingsSeason < currentYear;
+  const season = drivers.data?.season;
   const seasonOver =
-    isPreviousSeason || (schedule.data !== undefined && !nextRace);
+    (season !== undefined && season < new Date().getFullYear()) ||
+    (schedule.data !== undefined && !nextRace);
   const title = seasonOver ? 'Champion' : 'Leader';
 
   const driver = drivers.data?.items[0];
   const constructor = constructors.data?.items[0];
   const latestRace = latest.data?.items[0];
+  const team = driver?.Constructors[0];
+  const winningTeam = constructor?.Constructor;
 
   return (
     <div className={sharedStyles.pageBackground}>
-      <Box className={styles.hero}>
-        <Container maxWidth="xl">
-          <Box className={styles.pageHero}>
-            <Typography variant="overline" className={styles.heroKicker}>
-              FIA Formula 1 World Championship
-            </Typography>
-            <Typography variant="h2" className={styles.heroTitle}>
-              Championship Overview
-            </Typography>
+      <Container maxWidth="xl" sx={{ py: 4 }}>
+        <header className={sharedStyles.header}>
+          <h1>{season} Season</h1>
+          {seasonOver && <span className={styles.status}>Season complete</span>}
+        </header>
 
-            <Grid
-              container
-              spacing={2}
-              className={styles.heroStatGrid}
-              sx={{ m: 0, width: '100%' }}
-            >
-              <Grid item xs={12} md={4}>
-                <Box
-                  component={Link}
-                  to={nextRace ? `/race/${nextRace.round}` : '/schedule'}
-                  className={`${styles.heroStatCard} ${styles.heroNextUpCard}`}
-                >
-                  <Typography className={styles.heroCardLabel}>
-                    Next Up
-                  </Typography>
-                  <Typography className={styles.heroCardTitle}>
-                    {nextRace?.raceName ??
-                      (schedule.isLoading ? 'Loading…' : 'No upcoming races')}
-                  </Typography>
-                  <Typography className={styles.heroCardMeta}>
-                    {nextLocation ??
-                      (schedule.data ? 'Season complete' : undefined)}
-                  </Typography>
-                  {nextRace && (
-                    <Typography
-                      component="span"
-                      className={styles.heroCardPill}
-                    >
-                      {formatCountdown(nextRace)}
-                    </Typography>
-                  )}
-                </Box>
-              </Grid>
+        {nextRace && <NextRace race={nextRace} />}
 
-              <Grid item xs={12} md={4}>
-                <LeaderCard
-                  label={`Driver ${title}`}
-                  to={
-                    driver ? `/drivers/${driver.Driver.driverId}` : '/standings'
-                  }
-                  title={
-                    driver &&
-                    `${driver.Driver.givenName} ${driver.Driver.familyName}`
-                  }
-                  meta={driver?.Constructors[0]?.name}
-                  points={driver?.points}
-                  teamId={driver?.Constructors[0]?.constructorId}
-                />
-              </Grid>
+        <QueryState query={drivers}>
+          <div className={styles.leaders}>
+            {driver && (
+              <FeatureCard
+                variant="portrait"
+                to={`/drivers/${driver.Driver.driverId}`}
+                label={`Drivers’ ${title}`}
+                title={`${driver.Driver.givenName} ${driver.Driver.familyName}`}
+                meta={`${team?.name} · ${driver.wins} wins`}
+                points={driver.points}
+                color={getTeam(team?.constructorId).color}
+                image={driverPhotos[driver.Driver.driverId]}
+              />
+            )}
+            {constructor && winningTeam && (
+              <FeatureCard
+                variant="car"
+                to={`/teams/${winningTeam.constructorId}`}
+                label={`Constructors’ ${title}`}
+                title={winningTeam.name}
+                meta={`${constructor.wins} wins`}
+                points={constructor.points}
+                color={getTeam(winningTeam.constructorId).color}
+                image={getTeam(winningTeam.constructorId).photo}
+              />
+            )}
+          </div>
+        </QueryState>
 
-              <Grid item xs={12} md={4}>
-                <LeaderCard
-                  label={`Constructor ${title}`}
-                  to={
-                    constructor
-                      ? `/teams/${constructor.Constructor.constructorId}`
-                      : '/standings'
-                  }
-                  title={constructor?.Constructor.name}
-                  meta={constructor?.Constructor.nationality}
-                  points={constructor?.points}
-                  teamId={constructor?.Constructor.constructorId}
-                />
-              </Grid>
-            </Grid>
-          </Box>
+        <div className={layout.split}>
+          <Panel title="Title fight">
+            <SeasonRecap />
+          </Panel>
 
-          <Grid container spacing={3}>
-            <Grid
-              item
-              xs={12}
-              md={seasonOver ? 12 : 6}
-              className={styles.heroMainContent}
-            >
-              <Box className={styles.heroTextContent}>
-                {seasonOver ? (
+          {/* Matches the chart panel's height. */}
+          <div className={layout.fill}>
+            <Panel title={latestRace?.raceName ?? 'Latest race'}>
+              <QueryState query={latest}>
+                {latestRace ? (
                   <>
-                    <Typography variant="h6" className={styles.raceLabel}>
-                      {standingsSeason} Championship
-                    </Typography>
-                    <Typography variant="h3" className={styles.raceName}>
-                      Season Recap
-                    </Typography>
-                    <SeasonRecap />
+                    <ol className={styles.results}>
+                      {latestRace.Results.slice(0, 10).map((result) => (
+                        <li key={result.Driver.driverId}>
+                          <span>{result.position}</span>
+                          <Link
+                            to={`/drivers/${result.Driver.driverId}`}
+                            style={{
+                              borderColor: getTeam(
+                                result.Constructor.constructorId
+                              ).color,
+                            }}
+                          >
+                            {result.Driver.givenName} {result.Driver.familyName}
+                          </Link>
+                          <span>{formatResultTime(result)}</span>
+                        </li>
+                      ))}
+                    </ol>
+                    {/* Race pages only cover the calendar's season. */}
+                    {latest.data?.season === schedule.data?.season && (
+                      <Link
+                        className={layout.link}
+                        to={`/race/${latestRace.round}`}
+                      >
+                        Full results
+                      </Link>
+                    )}
                   </>
                 ) : (
-                  <QueryState query={schedule}>
-                    <Typography variant="h6" className={styles.raceLabel}>
-                      Weekend Timeline
-                    </Typography>
-                    <Typography variant="h3" className={styles.raceName}>
-                      {nextRace?.raceName}
-                    </Typography>
-                    <Typography variant="body1" className={styles.raceLocation}>
-                      {nextLocation}
-                    </Typography>
-
-                    {nextRace && (
-                      <Box className={styles.raceTimes}>
-                        <Box className={styles.timelineMetaRow}>
-                          <Typography className={styles.timelineMetaItem}>
-                            Round {nextRace.round}
-                          </Typography>
-                          {hasSprint(nextRace) && (
-                            <Typography className={styles.timelineMetaItem}>
-                              Sprint Weekend
-                            </Typography>
-                          )}
-                          <Typography className={styles.timelineMetaItem}>
-                            {Intl.DateTimeFormat().resolvedOptions().timeZone}
-                          </Typography>
-                        </Box>
-
-                        {upcomingSessions.map((session, index) => (
-                          <Box
-                            key={session.key}
-                            className={`${styles.sessionRow} ${index === 0 ? styles.nextSessionRow : ''}`}
-                          >
-                            <Typography
-                              variant="body2"
-                              className={styles.timeLabel}
-                            >
-                              {session.label}
-                            </Typography>
-                            <Typography className={styles.sessionDayChip}>
-                              {formatWeekday(session)}
-                            </Typography>
-                            <Typography
-                              variant="body2"
-                              className={styles.raceDate}
-                            >
-                              {formatShortDateTime(session)}
-                            </Typography>
-                          </Box>
-                        ))}
-                      </Box>
-                    )}
-                  </QueryState>
+                  <p>No race results yet.</p>
                 )}
-              </Box>
-            </Grid>
-            <Grid
-              item
-              xs={12}
-              md={seasonOver ? 12 : 6}
-              className={styles.heroMainContent}
-            >
-              <Box className={styles.heroTextContent}>
-                <QueryState query={latest}>
-                  {latestRace ? (
-                    <>
-                      <Typography variant="h6" className={styles.raceLabel}>
-                        {latest.data && latest.data.season < currentYear
-                          ? `${latest.data.season} Final Race Results`
-                          : 'Latest Race Results'}
-                      </Typography>
-                      <Typography variant="h3" className={styles.raceName}>
-                        {latestRace.raceName}
-                      </Typography>
-                      <ResultsList results={latestRace.Results.slice(0, 10)} />
-                    </>
-                  ) : (
-                    <Typography variant="h5" sx={{ color: '#fff', mt: 4 }}>
-                      No race results available yet
-                    </Typography>
-                  )}
-                </QueryState>
-              </Box>
-            </Grid>
-          </Grid>
-        </Container>
-      </Box>
+              </QueryState>
+            </Panel>
+          </div>
+        </div>
+      </Container>
     </div>
   );
 };

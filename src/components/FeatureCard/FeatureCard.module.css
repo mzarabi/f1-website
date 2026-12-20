@@ -1,0 +1,87 @@
+.card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  height: 230px;
+  overflow: hidden;
+  border-radius: 24px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: radial-gradient(
+      circle at top right,
+      rgba(var(--team-rgb), 0.45),
+      transparent 70%
+    )
+    #10141c;
+  background-origin: border-box;
+  color: #ffffff;
+  text-decoration: none;
+  transition:
+    transform 0.28s ease,
+    border-color 0.28s ease;
+}
+
+.card:hover,
+.card:focus-visible {
+  transform: translateY(-4px);
+  border-color: rgb(var(--team-rgb));
+}
+
+.text {
+  align-self: center;
+  padding: 1.5rem;
+}
+
+.text p,
+.text h2 {
+  margin: 0;
+}
+
+.text p {
+  color: rgba(255, 255, 255, 0.72);
+}
+
+.text h2 {
+  margin: 0.25rem 0;
+  font-size: clamp(1.4rem, 2.6vw, 2.1rem);
+  line-height: 1.1;
+}
+
+.text .label {
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
+.text .points {
+  margin-top: 0.75rem;
+  color: #ffffff;
+  font-size: 1.6rem;
+  font-weight: 800;
+}
+
+.card img {
+  width: 100%;
+  min-height: 0;
+}
+
+.portrait img {
+  height: 100%;
+  object-fit: cover;
+  object-position: top;
+}
+
+.car img {
+  align-self: center;
+  padding-right: 1rem;
+  box-sizing: border-box;
+}
+
+@media (max-width: 600px) {
+  .card {
+    height: 180px;
+  }
+
+  .text {
+    padding: 1rem;
+  }
+}
