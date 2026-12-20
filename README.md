@@ -36,7 +36,8 @@ The app runs at `http://localhost:5173`. No API keys or environment variables ar
 | `bun run typecheck` | Type-check only                    |
 | `bun run lint`      | Run ESLint                         |
 | `bun run test`      | Run the tests (Vitest)             |
-| `bun run format`    | Format `src/` with Prettier        |
+| `bun run format`    | Format the code with Prettier      |
+| `bun run assets`    | Download a season's images         |
 
 Use `bun run test`, not `bun test`, which runs Bun's own test runner instead of Vitest.
 
@@ -72,6 +73,17 @@ CSS Modules, with a few MUI components. Colours, corners, spacing and type sizes
 ## Updating for a new season
 
 Data comes from the APIs, but these are kept in the repository:
+
+Run the script first, then check its report and the pages before committing:
+
+```bash
+bun run assets 2027 --dry-run   # preview
+bun run assets 2027
+```
+
+It fetches driver photos, cars, logos and circuit maps from Formula1.com and never deletes an image it has no replacement for. It depends on how that site is built, so it may need fixing when the site changes. New teams or circuits are reported; add them to the tables at the top of `scripts/update-assets.ts`.
+
+Where things are kept:
 
 - **Driver photos:** `public/assets/drivers/`, listed in `src/data/driverPhotos.ts`
 - **Team colours, cars and logos:** `src/data/teams.ts`
