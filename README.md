@@ -17,26 +17,28 @@ If the current year has no data yet, the site shows the previous season.
 
 ## Getting started
 
-You need Node.js 22 (see `.node-version`) and pnpm 8.
+You need [Bun](https://bun.sh) 1.4 and Node.js 22 (see `.node-version`), which Vite and Vitest run on.
 
 ```bash
 git clone https://github.com/mzarabi/f1-website.git
 cd f1-website
-pnpm install
-pnpm dev
+bun install
+bun run dev
 ```
 
 The app runs at `http://localhost:5173`. No API keys or environment variables are needed.
 
-| Command          | Does                               |
-| ---------------- | ---------------------------------- |
-| `pnpm dev`       | Start the development server       |
-| `pnpm build`     | Type-check and build into `dist/`  |
-| `pnpm preview`   | Serve the built site               |
-| `pnpm typecheck` | Type-check only                    |
-| `pnpm lint`      | Run ESLint                         |
-| `pnpm test`      | Run the tests (Vitest)             |
-| `pnpm format`    | Format `src/` with Prettier        |
+| Command             | Does                               |
+| ------------------- | ---------------------------------- |
+| `bun run dev`       | Start the development server       |
+| `bun run build`     | Type-check and build into `dist/`  |
+| `bun run preview`   | Serve the built site               |
+| `bun run typecheck` | Type-check only                    |
+| `bun run lint`      | Run ESLint                         |
+| `bun run test`      | Run the tests (Vitest)             |
+| `bun run format`    | Format `src/` with Prettier        |
+
+Use `bun run test`, not `bun test`, which runs Bun's own test runner instead of Vitest.
 
 ## Data
 
@@ -79,9 +81,10 @@ Data comes from the APIs, but these are kept in the repository:
 
 Cloudflare Pages builds and deploys from `main`:
 
-- Build command: `pnpm build`
+- Build command: `bun run build`
 - Output directory: `dist`
 - Node.js version: 22
+- `BUN_VERSION`: 1.4.5
 
 ## Disclaimer
 
