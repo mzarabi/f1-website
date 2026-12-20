@@ -1,12 +1,18 @@
+import { useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { Container, Typography } from '@mui/material';
 import QueryState from '../../components/QueryState/QueryState';
 import StatGrid, { Panel } from '../../components/StatGrid/StatGrid';
 import tables from '../../components/StatGrid/StatGrid.module.css';
 import { getTeam } from '../../data/teams';
-import { useRaceResult, useSchedule } from '../../hooks/queries';
+import {
+  usePole,
+  useRaceResult,
+  useSchedule,
+  useSprintResult,
+} from '../../hooks/queries';
 import type { Result } from '../../types/f1';
-import { formatCountdown, formatLongDateTime } from '../../utils/date';
+import { formatCountdown, formatLongDateTime, toDate } from '../../utils/date';
 import {
   formatResultTime,
   getRaceStatus,
@@ -67,6 +73,24 @@ const RaceDetailPage = () => {
   const result = useRaceResult(schedule.data?.season, round, status === 'past');
   const results = result.data?.Results;
 
+  const [session, setSession] = useState<'race' | 'sprint'>('race');
+  const sprintPast = status === 'past' && !!race && hasSprint(race);
+  const showSprint = sprintPast && session === 'sprint';
+  const sprint = useSprintResult(schedule.data?.season, round, sprintPast);
+
+  const qualified =
+    status === 'past' ||
+    (!!race?.Qualifying && toDate(race.Qualifying) < new Date());
+  const pole = usePole(schedule.data?.season, round, qualified);
+
+  const highlights = [
+    { label: 'Race winner', driver: results?.[0]?.Driver },
+    { label: 'Sprint winner', driver: sprint.data?.[0]?.Driver },
+    { label: 'Pole', driver: pole.data?.Driver },
+  ].flatMap(({ label, driver }) =>
+    driver ? [{ label, value: driver.familyName }] : []
+  );
+
   return (
     <div className={sharedStyles.pageBackground}>
       <Container maxWidth="xl" sx={{ py: 4 }}>
@@ -90,20 +114,10 @@ const RaceDetailPage = () => {
                     {race.Circuit.Location.country}
                   </p>
 
-                  {results ? (
-                    <StatGrid
-                      stats={results.slice(0, 3).map(({ Driver }, i) => ({
-                        label: ['Winner', 'Second', 'Third'][i],
-                        value: Driver.familyName,
-                      }))}
-                    />
-                  ) : (
-                    status !== 'past' && (
-                      <p className={styles.countdown}>
-                        {formatCountdown(race)}
-                      </p>
-                    )
+                  {status !== 'past' && (
+                    <p className={styles.countdown}>{formatCountdown(race)}</p>
                   )}
+                  {highlights.length > 0 && <StatGrid stats={highlights} />}
                 </div>
 
                 <img
@@ -119,10 +133,30 @@ const RaceDetailPage = () => {
 
               <div className={status === 'past' ? tables.split : undefined}>
                 {status === 'past' && (
-                  <Panel title="Race results">
-                    <QueryState query={result}>
-                      {results ? (
-                        <ResultsTable results={results} />
+                  <Panel title={sprintPast ? 'Results' : 'Race results'}>
+                    {sprintPast && (
+                      <div
+                        className={`${sharedStyles.views} ${styles.toggle}`}
+                        role="group"
+                        aria-label="Choose session"
+                      >
+                        {(['race', 'sprint'] as const).map((id) => (
+                          <button
+                            key={id}
+                            type="button"
+                            aria-pressed={session === id}
+                            onClick={() => setSession(id)}
+                          >
+                            {id === 'race' ? 'Race' : 'Sprint'}
+                          </button>
+                        ))}
+                      </div>
+                    )}
+                    <QueryState query={showSprint ? sprint : result}>
+                      {(showSprint ? sprint.data : results)?.length ? (
+                        <ResultsTable
+                          results={(showSprint ? sprint.data : results)!}
+                        />
                       ) : (
                         <p>Results haven’t been published yet.</p>
                       )}

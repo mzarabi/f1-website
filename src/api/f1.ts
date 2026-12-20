@@ -46,6 +46,21 @@ export const getLatestRace = () =>
 export const getRaceResult = async (season: number, round: string) =>
   (await getRaces(`${season}/${round}/results/`))[0] ?? null;
 
+export const getSprintResult = async (season: number, round: string) => {
+  const races = (await getRaces(
+    `${season}/${round}/sprint/`
+  )) as unknown as SprintRace[];
+  return races[0]?.SprintResults ?? [];
+};
+
+/** Fastest in qualifying, which grid penalties can move off the front row. */
+export const getPole = async (season: number, round: string) => {
+  const races = (await getRaces(
+    `${season}/${round}/qualifying/`
+  )) as unknown as QualifyingRace[];
+  return races[0]?.QualifyingResults[0] ?? null;
+};
+
 /** Every round's winner in a single request. */
 export const getWinners = (season: number) => getRaces(`${season}/results/1/`);
 

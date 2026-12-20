@@ -51,3 +51,25 @@ export const useSeasonQualifying = (season: number | undefined) =>
     queryFn: () => api.getSeasonQualifying(season!),
     enabled: season !== undefined,
   });
+
+export const useSprintResult = (
+  season: number | undefined,
+  round: string,
+  enabled: boolean
+) =>
+  useQuery({
+    queryKey: ['sprintResult', season, round],
+    queryFn: () => api.getSprintResult(season!, round),
+    enabled: enabled && season !== undefined,
+  });
+
+export const usePole = (
+  season: number | undefined,
+  round: string,
+  enabled: boolean
+) =>
+  useQuery({
+    queryKey: ['pole', season, round],
+    queryFn: () => api.getPole(season!, round),
+    enabled: enabled && season !== undefined,
+  });

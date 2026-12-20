@@ -105,3 +105,8 @@
     display: none;
   }
 }
+
+.toggle {
+  width: fit-content;
+  margin-bottom: 1rem;
+}

@@ -8,7 +8,6 @@ import {
   useDriverStandings,
 } from '../../hooks/queries';
 import sharedStyles from '../../styles/shared.module.css';
-import styles from './DriversPage.module.css';
 
 const VIEWS = [
   { id: 'standings', label: 'Standings' },
@@ -33,7 +32,11 @@ const DriversPage = () => {
       <Container maxWidth="xl" sx={{ py: 4 }}>
         <header className={sharedStyles.header}>
           <h1>Drivers {query.data?.season}</h1>
-          <div className={styles.views} role="group" aria-label="Sort drivers">
+          <div
+            className={sharedStyles.views}
+            role="group"
+            aria-label="Sort drivers"
+          >
             {VIEWS.map(({ id, label }) => (
               <button
                 key={id}
