@@ -8,7 +8,9 @@ import './index.css';
 const queryClient = new QueryClient({
   defaultOptions: {
     queries: {
-      staleTime: 5 * 60_000,
+      staleTime: 30 * 60_000,
+      // Keep unused data while the tab is open, not the default 5 minutes.
+      gcTime: 60 * 60_000,
       refetchOnWindowFocus: false,
       retry: 1,
     },
