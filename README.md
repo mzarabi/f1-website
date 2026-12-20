@@ -1,91 +1,88 @@
 # F1 Website
 
-A modern Formula 1 website built with React, TypeScript, and Material-UI that provides real-time information about drivers, standings, and race results.
+A dashboard for the Formula 1 season: standings, the race calendar, race weekends, drivers and teams. Built with React and TypeScript, with no backend of its own.
 
-## Features
+## What's in it
 
-- 🏎️ Driver profiles and statistics
-- 📊 Live driver and constructor standings
-- 📈 Driver and team pages with points progression and teammate comparison
-- 🎨 Modern, responsive UI with Material-UI components
-- 🖼️ High-quality driver images
-- ⚡ Fast performance with Vite
-- 🔄 Real-time data updates
+| Page          | Shows                                                                                              |
+| ------------- | -------------------------------------------------------------------------------------------------- |
+| **Home**      | Championship leaders (champions once the season ends), the title fight chart and the latest result  |
+| **Standings** | Driver and constructor tables, with a season picker                                                |
+| **Schedule**  | Every round with its circuit, dates and winner                                                     |
+| **Race**      | Results, sprint, pole, tyre strategy, session times and a circuit map you can enlarge              |
+| **Drivers**   | Cards by standings, team or name; each driver has season stats and a teammate head-to-head         |
+| **Teams**     | Cars by championship position; each team has season stats and points by driver                     |
 
-## Tech Stack
+If the current year has no data yet, the site shows the previous season.
 
-- React 19
-- TypeScript
-- Material-UI v6
-- Vite
-- React Query for data fetching
-- React Router for navigation
+## Getting started
 
-## Getting Started
+You need Node.js 22 (see `.node-version`) and pnpm 8.
 
-### Prerequisites
-
-- Node.js (v22 or higher)
-- pnpm (v8 or higher)
-
-### Installation
-
-1. Clone the repository:
 ```bash
-git clone https://github.com/yourusername/f1-website.git
+git clone https://github.com/mzarabi/f1-website.git
 cd f1-website
-```
-
-2. Install dependencies:
-```bash
 pnpm install
-```
-
-3. Start the development server:
-```bash
 pnpm dev
 ```
 
-The app will be available at `http://localhost:5173`
+The app runs at `http://localhost:5173`. No API keys or environment variables are needed.
 
-### Building for Production
+| Command          | Does                               |
+| ---------------- | ---------------------------------- |
+| `pnpm dev`       | Start the development server       |
+| `pnpm build`     | Type-check and build into `dist/`  |
+| `pnpm preview`   | Serve the built site               |
+| `pnpm typecheck` | Type-check only                    |
+| `pnpm lint`      | Run ESLint                         |
+| `pnpm test`      | Run the tests (Vitest)             |
+| `pnpm format`    | Format `src/` with Prettier        |
 
-```bash
-pnpm build
+## Data
+
+| Source                                              | Used for                                 | Notes                                                        |
+| --------------------------------------------------- | ---------------------------------------- | ------------------------------------------------------------ |
+| [Jolpica](https://github.com/jolpica/jolpica-f1)    | Schedule, results, qualifying, standings | Ergast-compatible. Rate limited, so 429 responses are retried |
+| [OpenF1](https://openf1.org)                        | Tyre stints, fallback driver photos      | Free historical data from 2023; live data is paid             |
+
+Responses are cached in memory with TanStack Query for 30 minutes, so a reload fetches them again.
+
+## Project layout
+
+```
+src/
+├── api/          Jolpica and OpenF1 clients
+├── components/   Reusable UI
+├── data/         Team colours and image paths
+├── hooks/        Data hooks
+├── layouts/      Navigation bar
+├── pages/        One folder per page
+├── styles/       Shared CSS building blocks
+├── types/        API types
+└── utils/        Season stats, dates and formatting (with tests)
+public/assets/    Driver, car, logo and circuit images
 ```
 
-### Checks
+## Styling
 
-```bash
-pnpm typecheck
-pnpm lint
-pnpm test
-```
+CSS Modules, with a few MUI components. Colours, corners, spacing and type sizes are variables in `src/index.css`. Shared pieces such as panels and the team-colour glow live in `src/styles/shared.module.css`.
+
+## Updating for a new season
+
+Data comes from the APIs, but these are kept in the repository:
+
+- **Driver photos:** `public/assets/drivers/`, listed in `src/data/driverPhotos.ts`
+- **Team colours, cars and logos:** `src/data/teams.ts`
+- **Circuit maps:** `public/assets/circuits/`, named by circuit ID: `<id>.webp` for the race page and `<id>-outline.webp` for the calendar
 
 ## Deployment
 
-This project is configured for deployment on Cloudflare Pages. The build settings are:
+Cloudflare Pages builds and deploys from `main`:
 
 - Build command: `pnpm build`
-- Build output directory: `dist`
+- Output directory: `dist`
 - Node.js version: 22
 
-## Project Structure
+## Disclaimer
 
-```
-f1-website/
-├── public/
-│   └── assets/
-│       └── drivers/    # Driver images
-├── src/
-│   ├── api/          # Data fetching from the Jolpica (Ergast) API
-│   ├── assets/        # Static assets
-│   ├── components/    # React components
-│   ├── hooks/        # Custom React hooks
-│   ├── pages/        # Page components
-│   ├── data/         # Team colours and image paths
-│   ├── types/        # TypeScript types
-│   └── utils/        # Utility functions
-└── package.json
-```
-
+An unofficial fan project, not affiliated with Formula 1. F1, team names, logos and photographs belong to their respective owners.
