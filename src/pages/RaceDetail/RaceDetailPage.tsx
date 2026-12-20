@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { Container, Typography } from '@mui/material';
+import CircuitMap from '../../components/CircuitMap/CircuitMap';
 import QueryState from '../../components/QueryState/QueryState';
 import StatGrid, { Panel } from '../../components/StatGrid/StatGrid';
 import tables from '../../components/StatGrid/StatGrid.module.css';
@@ -125,14 +126,9 @@ const RaceDetailPage = () => {
                   {highlights.length > 0 && <StatGrid stats={highlights} />}
                 </div>
 
-                <img
+                <CircuitMap
                   key={race.Circuit.circuitId}
-                  className={styles.map}
-                  src={`/assets/circuits/${race.Circuit.circuitId}.png`}
-                  alt={`${race.Circuit.circuitName} layout`}
-                  onError={(e) => {
-                    e.currentTarget.style.visibility = 'hidden';
-                  }}
+                  circuit={race.Circuit}
                 />
               </header>
 

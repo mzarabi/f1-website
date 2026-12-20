@@ -55,7 +55,7 @@ const SchedulePage = () => {
 
                   <div className={styles.track}>
                     <img
-                      src={`/assets/circuits/${race.Circuit.circuitId}.png`}
+                      src={`/assets/circuits/${race.Circuit.circuitId}-outline.webp`}
                       alt=""
                       loading="lazy"
                       // Some circuits have no map; keep the space empty.
