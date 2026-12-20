@@ -2,6 +2,7 @@ import type {
   Constructor,
   ConstructorStanding,
   DriverStanding,
+  QualifyingRace,
   Race,
   RaceWithResults,
   SprintRace,
@@ -77,3 +78,7 @@ export const getSeasonResults = async (season: number) =>
     await getAllRaces<RaceWithResults>(`${season}/results/`),
     await getAllRaces<SprintRace>(`${season}/sprint/`)
   );
+
+/** A race split across pages appears twice; headToHead looks through both. */
+export const getSeasonQualifying = (season: number) =>
+  getAllRaces<QualifyingRace>(`${season}/qualifying/`);

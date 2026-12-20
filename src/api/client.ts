@@ -28,7 +28,7 @@ export const fetchMRData = async (
   const url = `${API_BASE_URL}/${path}?limit=${PAGE_SIZE}&offset=${offset}`;
   let response = await fetch(url);
   // The API allows short bursts only, so back off when it says so.
-  for (const delay of [1000, 2500]) {
+  for (const delay of [1000, 2500, 5000]) {
     if (response.status !== 429) break;
     await new Promise((resolve) => setTimeout(resolve, delay));
     response = await fetch(url);

@@ -11,6 +11,8 @@
     ),
     linear-gradient(140deg, rgba(16, 16, 20, 0.92), rgba(8, 8, 12, 0.82));
   backdrop-filter: blur(8px);
+  /* Stops the gradient tiling into the border, which drew a stray edge line. */
+  background-origin: border-box;
 }
 
 .kicker {

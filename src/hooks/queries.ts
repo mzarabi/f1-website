@@ -67,3 +67,10 @@ export const useSeasonResults = (season: number | undefined) =>
     queryFn: () => api.getSeasonResults(season!),
     enabled: season !== undefined,
   });
+
+export const useSeasonQualifying = (season: number | undefined) =>
+  useQuery({
+    queryKey: ['seasonQualifying', season],
+    queryFn: () => api.getSeasonQualifying(season!),
+    enabled: season !== undefined,
+  });

@@ -1,6 +1,6 @@
 import { Container, Typography } from '@mui/material';
 import { Link, useParams } from 'react-router-dom';
-import PageHeader from '../../components/PageHeader/PageHeader';
+import DetailHero from '../../components/DetailHero/DetailHero';
 import PointsChart from '../../components/PointsChart/PointsChart';
 import QueryState from '../../components/QueryState/QueryState';
 import StatGrid, { Panel } from '../../components/StatGrid/StatGrid';
@@ -50,11 +50,19 @@ const TeamDetailPage = () => {
 
   return (
     <div className={sharedStyles.pageBackground}>
-      <Container maxWidth="lg" sx={{ py: 4 }}>
+      <Container maxWidth="xl" sx={{ py: 4 }}>
         <QueryState query={standings}>
           {standing ? (
             <>
-              <PageHeader
+              <DetailHero
+                variant="car"
+                color={getTeam(constructorId).color}
+                image={
+                  car
+                    ? { src: car, alt: `${standing.Constructor.name} car` }
+                    : undefined
+                }
+                kicker={`${standing.Constructor.nationality} team`}
                 title={standing.Constructor.name}
                 stats={[
                   {
@@ -63,65 +71,55 @@ const TeamDetailPage = () => {
                   },
                   { label: 'Points', value: standing.points },
                   { label: 'Wins', value: standing.wins },
+                  {
+                    label: 'Podiums',
+                    value: results.data ? stats.podiums : '-',
+                  },
+                  {
+                    label: 'Pole starts',
+                    value: results.data ? stats.poleStarts : '-',
+                  },
+                  {
+                    label: 'Best finish',
+                    value: stats.best ? `P${stats.best}` : '-',
+                  },
+                  {
+                    label: 'Not classified',
+                    value: results.data ? stats.notClassified : '-',
+                  },
                 ]}
               />
-              {car && (
-                <Panel title={`${standing.Constructor.nationality} team`}>
-                  <img
-                    src={car}
-                    alt={`${standing.Constructor.name} car`}
-                    style={{ display: 'block', width: '100%', maxWidth: 620 }}
-                  />
-                </Panel>
-              )}
 
               <QueryState query={results}>
-                <Panel title="Season in numbers">
-                  <StatGrid
-                    stats={[
-                      { label: 'Podiums', value: stats.podiums },
-                      { label: 'Pole starts', value: stats.poleStarts },
-                      {
-                        label: 'Best finish',
-                        value: stats.best ? `P${stats.best}` : '-',
-                      },
-                      { label: 'Not classified', value: stats.notClassified },
-                    ]}
-                  />
-                </Panel>
+                <div className={styles.split}>
+                  <Panel title="Points progression by driver">
+                    <PointsChart rounds={rounds} series={drivers} />
+                  </Panel>
 
-                <Panel title="Drivers">
-                  <div className={styles.scroll}>
-                    <table className={styles.table}>
-                      <thead>
-                        <tr>
-                          <th>Driver</th>
-                          <th>Races</th>
-                          <th>Wins</th>
-                          <th>Podiums</th>
-                          <th>Points</th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        {drivers.map((d) => (
-                          <tr key={d.id}>
-                            <td>
-                              <Link to={`/drivers/${d.id}`}>{d.name}</Link>
-                            </td>
-                            <td>{d.races}</td>
-                            <td>{d.wins}</td>
-                            <td>{d.podiums}</td>
-                            <td>{d.points}</td>
-                          </tr>
-                        ))}
-                      </tbody>
-                    </table>
-                  </div>
-                </Panel>
-
-                <Panel title="Points progression by driver">
-                  <PointsChart rounds={rounds} series={drivers} />
-                </Panel>
+                  <Panel title="Drivers">
+                    <div className={styles.driverList}>
+                      {drivers.map((d) => (
+                        <div key={d.id}>
+                          <h3>
+                            <Link
+                              className={styles.link}
+                              to={`/drivers/${d.id}`}
+                            >
+                              {d.name}
+                            </Link>
+                          </h3>
+                          <StatGrid
+                            stats={[
+                              { label: 'Points', value: d.points },
+                              { label: 'Wins', value: d.wins },
+                              { label: 'Races', value: d.races },
+                            ]}
+                          />
+                        </div>
+                      ))}
+                    </div>
+                  </Panel>
+                </div>
               </QueryState>
             </>
           ) : (

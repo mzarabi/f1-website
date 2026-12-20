@@ -76,3 +76,13 @@ export interface SprintRace extends Race {
 export interface Round extends RaceWithResults {
   SprintResults: Result[];
 }
+
+export interface QualifyingResult {
+  position: string;
+  Driver: Driver;
+  Constructor: Constructor;
+}
+
+export interface QualifyingRace extends Race {
+  QualifyingResults: QualifyingResult[];
+}

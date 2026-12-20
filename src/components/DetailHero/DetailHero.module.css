@@ -1,0 +1,86 @@
+.hero {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  gap: 1.5rem;
+  margin-bottom: 1.5rem;
+  overflow: hidden;
+  border-radius: 24px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background:
+    radial-gradient(
+      circle at top right,
+      color-mix(in srgb, var(--accent) 30%, transparent),
+      transparent 55%
+    ),
+    #10141c;
+  color: #ffffff;
+  /* Stops the gradient tiling into the border, which drew a stray edge line. */
+  background-origin: border-box;
+}
+
+.content {
+  align-self: center;
+  padding: 2rem;
+}
+
+.kicker {
+  margin: 0;
+  color: rgba(255, 255, 255, 0.75);
+  font-weight: 600;
+}
+
+.kicker a {
+  color: inherit;
+  text-underline-offset: 3px;
+}
+
+.title {
+  margin: 0.25rem 0 1.5rem;
+  font-size: clamp(2.2rem, 5vw, 3.75rem);
+  line-height: 1.05;
+}
+
+.content dl {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.image {
+  display: block;
+  width: 100%;
+}
+
+.portrait .image {
+  align-self: end;
+  height: 380px;
+  object-fit: cover;
+  object-position: top;
+}
+
+.car .image {
+  align-self: center;
+  padding-right: 1.5rem;
+}
+
+@media (max-width: 900px) {
+  .hero {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+
+  .content {
+    padding: 1.25rem;
+  }
+
+  .content dl {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .portrait .image {
+    height: 300px;
+  }
+
+  .car .image {
+    padding: 0 1rem 1rem;
+    box-sizing: border-box;
+  }
+}

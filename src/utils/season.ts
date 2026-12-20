@@ -1,4 +1,10 @@
-import type { Result, RaceWithResults, Round, SprintRace } from '../types/f1';
+import type {
+  QualifyingRace,
+  Result,
+  RaceWithResults,
+  Round,
+  SprintRace,
+} from '../types/f1';
 
 export const mergeRounds = (
   races: RaceWithResults[],
@@ -67,24 +73,31 @@ export interface HeadToHead {
   teammate: Result['Driver'];
   races: number;
   /** [driver, teammate] */
-  finishedAhead: [number, number];
-  startedAhead: [number, number];
+  race: [number, number];
+  qualifying: [number, number];
   points: [number, number];
 }
-
-/** A grid of 0 means a pit lane start, which is behind everyone. */
-const gridSlot = (result: Result) => Number(result.grid) || Infinity;
 
 /**
  * Compares a driver with each teammate, counting only the weekends where both
  * drove for the same team.
  */
-export const headToHead = (rounds: Round[], driverId: string): HeadToHead[] => {
+export const headToHead = (
+  rounds: Round[],
+  driverId: string,
+  qualifying: QualifyingRace[] = []
+): HeadToHead[] => {
   const byTeammate = new Map<string, HeadToHead>();
 
   for (const round of rounds) {
     const own = round.Results.find(byDriver(driverId));
     if (!own) continue;
+
+    const grid = qualifying
+      .filter((q) => q.round === round.round)
+      .flatMap((q) => q.QualifyingResults);
+    const qualified = (id: string) =>
+      grid.find((q) => q.Driver.driverId === id);
 
     const teammates = round.Results.filter(
       (r) => byTeam(own.Constructor.constructorId)(r) && !byDriver(driverId)(r)
@@ -95,8 +108,8 @@ export const headToHead = (rounds: Round[], driverId: string): HeadToHead[] => {
       const entry = byTeammate.get(id) ?? {
         teammate: other.Driver,
         races: 0,
-        finishedAhead: [0, 0],
-        startedAhead: [0, 0],
+        race: [0, 0],
+        qualifying: [0, 0],
         points: [0, 0],
       };
       byTeammate.set(id, entry);
@@ -105,10 +118,13 @@ export const headToHead = (rounds: Round[], driverId: string): HeadToHead[] => {
       // Only a race both were classified in says who finished ahead.
       if (isClassified(own) && isClassified(other)) {
         const ahead = Number(own.position) < Number(other.position) ? 0 : 1;
-        entry.finishedAhead[ahead] += 1;
+        entry.race[ahead] += 1;
       }
-      if (gridSlot(own) !== gridSlot(other)) {
-        entry.startedAhead[gridSlot(own) < gridSlot(other) ? 0 : 1] += 1;
+      const [ownQualy, otherQualy] = [qualified(driverId), qualified(id)];
+      if (ownQualy && otherQualy) {
+        const ahead =
+          Number(ownQualy.position) < Number(otherQualy.position) ? 0 : 1;
+        entry.qualifying[ahead] += 1;
       }
       [own, other].forEach((result, i) => {
         entry.points[i] += sumPoints(

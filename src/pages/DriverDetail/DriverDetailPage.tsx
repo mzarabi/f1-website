@@ -1,12 +1,18 @@
 import { Container, Typography } from '@mui/material';
 import { Link, useParams } from 'react-router-dom';
-import PageHeader from '../../components/PageHeader/PageHeader';
+import DetailHero from '../../components/DetailHero/DetailHero';
 import PointsChart from '../../components/PointsChart/PointsChart';
 import QueryState from '../../components/QueryState/QueryState';
-import StatGrid, { Panel } from '../../components/StatGrid/StatGrid';
+import { Panel } from '../../components/StatGrid/StatGrid';
+import Versus from '../../components/Versus/Versus';
 import styles from '../../components/StatGrid/StatGrid.module.css';
 import driverPhotos from '../../data/driverPhotos';
-import { useDriverStandings, useSeasonResults } from '../../hooks/queries';
+import { getTeam } from '../../data/teams';
+import {
+  useDriverStandings,
+  useSeasonQualifying,
+  useSeasonResults,
+} from '../../hooks/queries';
 import {
   byDriver,
   cumulativePoints,
@@ -23,6 +29,10 @@ const DriverDetailPage = () => {
   const standings = useDriverStandings();
   const season = standings.data?.season;
   const results = useSeasonResults(season);
+  // Waits for the results so the two don't compete for the API's rate limit.
+  const { data: qualifying } = useSeasonQualifying(
+    results.data ? season : undefined
+  );
 
   const standing = standings.data?.items.find(
     (s) => s.Driver.driverId === driverId
@@ -35,7 +45,7 @@ const DriverDetailPage = () => {
   });
   const team = entries.at(-1)?.result.Constructor;
   const stats = getStats(rounds, byDriver(driverId));
-  const comparisons = headToHead(rounds, driverId);
+  const comparisons = headToHead(rounds, driverId, qualifying);
   const series = [
     ...(standing ? [standing.Driver] : []),
     ...comparisons.map((c) => c.teammate),
@@ -48,11 +58,30 @@ const DriverDetailPage = () => {
 
   return (
     <div className={sharedStyles.pageBackground}>
-      <Container maxWidth="lg" sx={{ py: 4 }}>
+      <Container maxWidth="xl" sx={{ py: 4 }}>
         <QueryState query={standings}>
           {standing ? (
             <>
-              <PageHeader
+              <DetailHero
+                variant="portrait"
+                color={getTeam(team?.constructorId).color}
+                image={
+                  photo ? { src: photo, alt: name(standing.Driver) } : undefined
+                }
+                kicker={
+                  <>
+                    {team && (
+                      <>
+                        <Link to={`/teams/${team.constructorId}`}>
+                          {team.name}
+                        </Link>
+                        {' · '}
+                      </>
+                    )}
+                    #{standing.Driver.permanentNumber ?? '--'} ·{' '}
+                    {standing.Driver.nationality}
+                  </>
+                }
                 title={name(standing.Driver)}
                 stats={[
                   {
@@ -61,78 +90,56 @@ const DriverDetailPage = () => {
                   },
                   { label: 'Points', value: standing.points },
                   { label: 'Wins', value: standing.wins },
+                  {
+                    label: 'Podiums',
+                    value: results.data ? stats.podiums : '-',
+                  },
+                  {
+                    label: 'Pole starts',
+                    value: results.data ? stats.poleStarts : '-',
+                  },
+                  {
+                    label: 'Best finish',
+                    value: stats.best ? `P${stats.best}` : '-',
+                  },
+                  {
+                    label: 'Races',
+                    value: results.data ? entries.length : '-',
+                  },
+                  {
+                    label: 'Not classified',
+                    value: results.data ? stats.notClassified : '-',
+                  },
                 ]}
               />
-              <Panel title="Profile">
-                <div style={{ display: 'flex', gap: '1rem', flexWrap: 'wrap' }}>
-                  {photo && <img src={photo} alt="" width={120} />}
-                  <div>
-                    <p>
-                      {team && (
-                        <Link
-                          className={styles.link}
-                          to={`/teams/${team.constructorId}`}
-                        >
-                          {team.name}
-                        </Link>
-                      )}
-                    </p>
-                    <p>
-                      #{standing.Driver.permanentNumber ?? '--'} ·{' '}
-                      {standing.Driver.nationality}
-                    </p>
-                  </div>
-                </div>
-              </Panel>
 
               <QueryState query={results}>
-                <Panel title="Season in numbers">
-                  <StatGrid
-                    stats={[
-                      { label: 'Races', value: entries.length },
-                      { label: 'Podiums', value: stats.podiums },
-                      { label: 'Pole starts', value: stats.poleStarts },
-                      {
-                        label: 'Best finish',
-                        value: stats.best ? `P${stats.best}` : '-',
-                      },
-                      { label: 'Not classified', value: stats.notClassified },
-                    ]}
-                  />
-                </Panel>
-
-                <Panel title="Points progression">
-                  <PointsChart rounds={rounds} series={series} />
-                </Panel>
-
-                {comparisons.map((c) => (
-                  <Panel
-                    key={c.teammate.driverId}
-                    title={`vs ${name(c.teammate)} (${c.races} races together)`}
-                  >
-                    <StatGrid
-                      stats={[
-                        {
-                          label: 'Finished ahead',
-                          value: c.finishedAhead.join(' – '),
-                        },
-                        {
-                          label: 'Started ahead',
-                          value: c.startedAhead.join(' – '),
-                        },
-                        { label: 'Points', value: c.points.join(' – ') },
-                      ]}
-                    />
-                    <p>
-                      <Link
-                        className={styles.link}
-                        to={`/drivers/${c.teammate.driverId}`}
-                      >
-                        View {name(c.teammate)}
-                      </Link>
-                    </p>
+                {/* One teammate sits beside the chart; several get a row below it. */}
+                <div
+                  className={
+                    comparisons.length === 1 ? styles.split : undefined
+                  }
+                >
+                  <Panel title="Points progression">
+                    <PointsChart rounds={rounds} series={series} />
                   </Panel>
-                ))}
+
+                  <div
+                    className={
+                      comparisons.length === 1 ? styles.side : styles.row
+                    }
+                  >
+                    {comparisons.map((c, i) => (
+                      <Versus
+                        key={c.teammate.driverId}
+                        comparison={c}
+                        driverName={standing.Driver.familyName}
+                        slot={i + 1}
+                        hasQualifying={qualifying !== undefined}
+                      />
+                    ))}
+                  </div>
+                </div>
 
                 <Panel title="Results">
                   <div className={styles.scroll}>

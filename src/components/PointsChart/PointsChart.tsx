@@ -1,9 +1,7 @@
 import { useCallback, useState } from 'react';
 import type { Round } from '../../types/f1';
+import { SERIES_COLORS } from '../../utils/chartColors';
 import styles from './PointsChart.module.css';
-
-// Categorical slots validated for a dark surface; assigned in order, never cycled.
-const COLORS = ['#338ced', '#e76624', '#00a888', '#d28e05', '#e24d8b'];
 
 const LABEL_GAP = 15;
 
@@ -52,7 +50,7 @@ const PointsChart = ({
     top: 12,
     bottom: height - 28,
   };
-  const shown = series.slice(0, COLORS.length);
+  const shown = series.slice(0, SERIES_COLORS.length);
   const last = rounds.length - 1;
   if (last < 0) return null;
 
@@ -88,7 +86,7 @@ const PointsChart = ({
         <ul className={styles.legend}>
           {shown.map((s, i) => (
             <li key={s.id}>
-              <span style={{ background: COLORS[i] }} />
+              <span style={{ background: SERIES_COLORS[i] }} />
               {s.name}
             </li>
           ))}
@@ -150,7 +148,7 @@ const PointsChart = ({
             <g key={s.id}>
               <polyline
                 fill="none"
-                stroke={COLORS[n]}
+                stroke={SERIES_COLORS[n]}
                 strokeWidth={2}
                 strokeLinejoin="round"
                 strokeLinecap="round"
@@ -161,7 +159,7 @@ const PointsChart = ({
                 cx={x(active ?? last)}
                 cy={y(s.values[active ?? last])}
                 r={4}
-                fill={COLORS[n]}
+                fill={SERIES_COLORS[n]}
               />
               {!narrow && (
                 <text
@@ -188,7 +186,7 @@ const PointsChart = ({
           >
             <strong>{rounds[active].raceName}</strong>
             {shown
-              .map((s, i) => ({ ...s, color: COLORS[i] }))
+              .map((s, i) => ({ ...s, color: SERIES_COLORS[i] }))
               .sort((a, b) => b.values[active] - a.values[active])
               .map((s) => (
                 <div key={s.id}>

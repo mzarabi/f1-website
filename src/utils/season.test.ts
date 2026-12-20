@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import type { RaceWithResults, Result, SprintRace } from '../types/f1';
+import type {
+  QualifyingRace,
+  RaceWithResults,
+  Result,
+  SprintRace,
+} from '../types/f1';
 import {
   byDriver,
   byTeam,
@@ -66,11 +71,25 @@ describe('season derivations', () => {
     });
   });
 
-  it('compares teammates, treating a pit lane start as last', () => {
-    expect(headToHead(rounds, 'a')[0]).toMatchObject({
+  it('compares teammates in races, qualifying and points', () => {
+    const qualy = (round: string, position: number, id: string) =>
+      ({
+        round,
+        QualifyingResults: [result(id, position, 0)],
+      }) as unknown as QualifyingRace;
+
+    // Each round arrives one driver at a time, as if split across pages.
+    const qualifying = [
+      qualy('1', 1, 'b'),
+      qualy('1', 2, 'a'),
+      qualy('2', 1, 'a'),
+      qualy('2', 2, 'b'),
+    ];
+
+    expect(headToHead(rounds, 'a', qualifying)[0]).toMatchObject({
       races: 2,
-      finishedAhead: [1, 0],
-      startedAhead: [2, 0],
+      race: [1, 0],
+      qualifying: [1, 1],
       points: [43, 43],
     });
   });
