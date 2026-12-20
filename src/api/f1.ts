@@ -1,5 +1,4 @@
 import type {
-  Constructor,
   ConstructorStanding,
   DriverStanding,
   QualifyingRace,
@@ -13,14 +12,6 @@ import { ApiError, PAGE_SIZE, fetchMRData, fetchSeason } from './client';
 export const getSchedule = (year?: number) =>
   fetchSeason(
     async (y) => (await fetchMRData(`${y}/races/`)).RaceTable.Races as Race[],
-    year
-  );
-
-export const getConstructors = (year?: number) =>
-  fetchSeason(
-    async (y) =>
-      (await fetchMRData(`${y}/constructors/`)).ConstructorTable
-        .Constructors as Constructor[],
     year
   );
 

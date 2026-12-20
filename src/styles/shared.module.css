@@ -7,3 +7,19 @@
 .pageBackground::before {
   content: none;
 }
+
+/* Compact page title, with room for controls on the right. */
+.header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+  color: #ffffff;
+}
+
+.header h1 {
+  margin: 0;
+  font-size: clamp(1.8rem, 4vw, 2.5rem);
+}

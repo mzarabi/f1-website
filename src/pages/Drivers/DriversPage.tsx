@@ -1,10 +1,13 @@
 import { Container } from '@mui/material';
 import { useSearchParams } from 'react-router-dom';
 import DriverGrid from '../../components/DriverGrid/DriverGrid';
+import TeamLineups from '../../components/TeamLineups/TeamLineups';
 import QueryState from '../../components/QueryState/QueryState';
-import { useDriverStandings } from '../../hooks/queries';
+import {
+  useConstructorStandings,
+  useDriverStandings,
+} from '../../hooks/queries';
 import sharedStyles from '../../styles/shared.module.css';
-import { groupByTeam } from '../../utils/drivers';
 import styles from './DriversPage.module.css';
 
 const VIEWS = [
@@ -15,6 +18,7 @@ const VIEWS = [
 
 const DriversPage = () => {
   const query = useDriverStandings();
+  const constructors = useConstructorStandings();
   // Kept in the URL so that going back from a driver restores the view.
   const [params, setParams] = useSearchParams();
   const view = params.get('view') ?? 'standings';
@@ -27,7 +31,7 @@ const DriversPage = () => {
   return (
     <div className={sharedStyles.pageBackground}>
       <Container maxWidth="xl" sx={{ py: 4 }}>
-        <header className={styles.header}>
+        <header className={sharedStyles.header}>
           <h1>Drivers {query.data?.season}</h1>
           <div className={styles.views} role="group" aria-label="Sort drivers">
             {VIEWS.map(({ id, label }) => (
@@ -47,16 +51,13 @@ const DriversPage = () => {
           </div>
         </header>
 
-        <QueryState query={query}>
+        <QueryState query={view === 'teams' ? constructors : query}>
           {view === 'teams' ? (
-            <div className={styles.teams}>
-              {groupByTeam(standings).map(({ team, drivers }) => (
-                <section key={team.constructorId}>
-                  <h2>{team.name}</h2>
-                  <DriverGrid standings={drivers} positions={positions} />
-                </section>
-              ))}
-            </div>
+            <TeamLineups
+              teams={constructors.data?.items ?? []}
+              drivers={standings}
+              positions={positions}
+            />
           ) : (
             <DriverGrid
               standings={

@@ -4,13 +4,6 @@ import * as api from '../api/f1';
 export const useSchedule = () =>
   useQuery({ queryKey: ['schedule'], queryFn: () => api.getSchedule() });
 
-export const useConstructors = (year?: number, enabled = true) =>
-  useQuery({
-    queryKey: ['constructors', year ?? 'latest'],
-    queryFn: () => api.getConstructors(year),
-    enabled,
-  });
-
 export const useDriverStandings = (year?: number) =>
   useQuery({
     queryKey: ['driverStandings', year ?? 'latest'],

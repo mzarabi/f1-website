@@ -1,25 +1,20 @@
-import type { Constructor, DriverStanding } from '../types/f1';
+import type { ConstructorStanding, DriverStanding } from '../types/f1';
 
-/** Teams ordered by their drivers' combined points, best first. */
-export const groupByTeam = (standings: DriverStanding[]) => {
-  const teams = new Map<
-    string,
-    { team: Constructor; drivers: DriverStanding[]; points: number }
-  >();
-
-  for (const standing of standings) {
-    const team = standing.Constructors[0];
-    if (!team) continue;
-
-    const group = teams.get(team.constructorId) ?? {
-      team,
-      drivers: [],
-      points: 0,
-    };
-    group.drivers.push(standing);
-    group.points += Number(standing.points);
-    teams.set(team.constructorId, group);
-  }
-
-  return [...teams.values()].sort((a, b) => b.points - a.points);
-};
+/**
+ * Each team with its drivers, in championship order. The order and points come
+ * from the team standings: adding up the drivers' points goes wrong once one of
+ * them has switched teams mid-season.
+ */
+export const groupByTeam = (
+  teams: ConstructorStanding[],
+  drivers: DriverStanding[]
+) =>
+  teams.map((standing, i) => ({
+    team: standing.Constructor,
+    position: i + 1,
+    points: standing.points,
+    drivers: drivers.filter(
+      (d) =>
+        d.Constructors[0]?.constructorId === standing.Constructor.constructorId
+    ),
+  }));

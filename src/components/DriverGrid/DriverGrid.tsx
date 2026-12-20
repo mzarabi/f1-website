@@ -56,12 +56,15 @@ const DriverCard = ({
 const DriverGrid = ({
   standings,
   positions,
+  pair,
 }: {
   standings: DriverStanding[];
   /** Championship position by driverId, whatever order the cards are in. */
   positions: Map<string, number>;
+  /** Two teammates sharing the width of their team's panel. */
+  pair?: boolean;
 }) => (
-  <div className={styles.grid}>
+  <div className={pair ? styles.pair : styles.grid}>
     {standings.map((standing) => (
       <DriverCard
         key={standing.Driver.driverId}

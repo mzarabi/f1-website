@@ -1,18 +1,3 @@
-.header {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-  margin-bottom: 1.5rem;
-  color: #ffffff;
-}
-
-.header h1 {
-  margin: 0;
-  font-size: clamp(1.8rem, 4vw, 2.5rem);
-}
-
 .views {
   display: flex;
   gap: 0.25rem;
@@ -36,17 +21,4 @@
 .views button[aria-pressed='true'] {
   background: linear-gradient(110deg, #d42b18, #c95a0b);
   color: #ffffff;
-}
-
-/* Two teams per row where there's room, so teammates sit side by side. */
-.teams {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 480px), 1fr));
-  gap: 1.5rem 2.5rem;
-}
-
-.teams h2 {
-  margin: 0 0 0.75rem;
-  color: #ffffff;
-  font-size: 1.15rem;
 }
