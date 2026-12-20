@@ -5,106 +5,86 @@ import type {
   ConstructorStanding,
   DriverStanding,
 } from '../../types/f1';
+import { hexToRgb } from '../../utils/color';
 import styles from './StandingsTable.module.css';
-
-interface Column<T> {
-  header: string;
-  className?: string;
-  cell: (row: T, index: number) => React.ReactNode;
-}
-
-interface Standing {
-  points: string;
-  wins: string;
-}
-
-const PODIUM = [styles.topOne, styles.topTwo, styles.topThree];
 
 /** Detail pages cover the latest season only, so older rows stay plain text. */
 const maybeLink = (to: string | false, children: React.ReactNode) =>
-  to ? (
-    <Link to={to} style={{ color: 'inherit' }}>
-      {children}
-    </Link>
-  ) : (
-    children
-  );
+  to ? <Link to={to}>{children}</Link> : children;
 
-const teamCell = (team: Constructor | undefined, linked: boolean) => (
-  <span
-    className={styles.teamName}
-    style={{
-      borderLeftColor: getTeam(team?.constructorId).color ?? '#ffffff',
-    }}
-  >
-    {maybeLink(linked && !!team && `/teams/${team.constructorId}`, team?.name)}
-  </span>
-);
-
-interface TableProps<T extends Standing> {
-  rows: T[];
-  rowKey: (row: T) => string;
-  columns: Column<T>[];
+interface Row {
+  id: string;
+  name: React.ReactNode;
+  team?: Constructor;
+  wins: string;
+  points: string;
 }
 
-const Table = <T extends Standing>({
-  rows,
-  rowKey,
-  columns,
-}: TableProps<T>) => {
-  const leaderPoints = Number(rows[0]?.points ?? 0);
-  const allColumns: Column<T>[] = [
-    {
-      header: 'Pos',
-      className: `${styles.positionCell} ${styles.center}`,
-      cell: (_row, i) => <span className={styles.positionPill}>{i + 1}</span>,
-    },
-    ...columns,
-    {
-      header: 'Wins',
-      className: styles.center,
-      cell: (row) => <span className={styles.winsPill}>{row.wins}</span>,
-    },
-    {
-      header: 'Gap',
-      className: styles.center,
-      cell: (row, i) => (
-        <span
-          className={`${styles.gapPill} ${i === 0 ? styles.gapLeader : ''}`}
-        >
-          {i === 0 ? 'Leader' : `+${leaderPoints - Number(row.points)}`}
-        </span>
-      ),
-    },
-    {
-      header: 'Points',
-      className: styles.right,
-      cell: (row) => <span className={styles.pointsPill}>{row.points}</span>,
-    },
-  ];
+interface TableProps {
+  rows: Row[];
+  nameHeader: string;
+  /** Adds a team column, for tables whose rows aren't teams themselves. */
+  linked?: boolean;
+  showTeam?: boolean;
+}
+
+const Table = ({ rows, nameHeader, showTeam, linked = false }: TableProps) => {
+  const leader = Number(rows[0]?.points ?? 0);
 
   return (
     <div className={styles.container}>
       <table className={styles.table}>
         <thead>
           <tr>
-            {allColumns.map(({ header, className }) => (
-              <th key={header} className={className}>
-                {header}
-              </th>
-            ))}
+            <th>Pos</th>
+            <th>{nameHeader}</th>
+            {showTeam && <th className={styles.wide}>Team</th>}
+            <th className={styles.wide}>Wins</th>
+            <th className={styles.barCell} aria-hidden="true" />
+            <th className={styles.number}>Gap</th>
+            <th className={styles.number}>Points</th>
           </tr>
         </thead>
         <tbody>
-          {rows.map((row, i) => (
-            <tr key={rowKey(row)} className={PODIUM[i]}>
-              {allColumns.map(({ header, className, cell }) => (
-                <td key={header} className={className}>
-                  {cell(row, i)}
+          {rows.map((row, i) => {
+            const color = getTeam(row.team?.constructorId).color ?? '#5d5d5d';
+            return (
+              <tr
+                key={row.id}
+                style={{ '--team-rgb': hexToRgb(color) } as React.CSSProperties}
+              >
+                <td className={styles.position}>{i + 1}</td>
+                <td className={styles.name}>
+                  <span>{row.name}</span>
                 </td>
-              ))}
-            </tr>
-          ))}
+                {showTeam && (
+                  <td className={styles.wide}>
+                    {maybeLink(
+                      linked &&
+                        !!row.team &&
+                        `/teams/${row.team.constructorId}`,
+                      row.team?.name
+                    )}
+                  </td>
+                )}
+                <td className={styles.wide}>{row.wins}</td>
+                <td className={styles.barCell} aria-hidden="true">
+                  <div
+                    className={styles.bar}
+                    style={{
+                      width: `${leader ? (Number(row.points) / leader) * 100 : 0}%`,
+                    }}
+                  />
+                </td>
+                <td className={`${styles.number} ${styles.gap}`}>
+                  {i === 0 ? '–' : `−${leader - Number(row.points)}`}
+                </td>
+                <td className={`${styles.number} ${styles.points}`}>
+                  {row.points}
+                </td>
+              </tr>
+            );
+          })}
         </tbody>
       </table>
     </div>
@@ -119,40 +99,19 @@ export const DriverStandingsTable = ({
   linked: boolean;
 }) => (
   <Table
-    rows={rows}
-    rowKey={(row) => row.Driver.driverId}
-    columns={[
-      {
-        header: 'Driver',
-        cell: ({ Driver }) =>
-          maybeLink(
-            linked && `/drivers/${Driver.driverId}`,
-            `${Driver.givenName} ${Driver.familyName}`
-          ),
-      },
-      {
-        header: 'Code',
-        className: styles.center,
-        cell: ({ Driver }) => (
-          <span className={styles.metaPill}>{Driver.code || '--'}</span>
-        ),
-      },
-      {
-        header: 'No.',
-        className: styles.center,
-        cell: ({ Driver }) => (
-          <span className={styles.metaPill}>
-            {Driver.permanentNumber ? `#${Driver.permanentNumber}` : '--'}
-          </span>
-        ),
-      },
-      { header: 'Team', cell: (row) => teamCell(row.Constructors[0], linked) },
-      {
-        header: 'Nat',
-        className: styles.nationalityCell,
-        cell: ({ Driver }) => Driver.nationality,
-      },
-    ]}
+    nameHeader="Driver"
+    showTeam
+    linked={linked}
+    rows={rows.map(({ Driver, Constructors, wins, points }) => ({
+      id: Driver.driverId,
+      name: maybeLink(
+        linked && `/drivers/${Driver.driverId}`,
+        `${Driver.givenName} ${Driver.familyName}`
+      ),
+      team: Constructors[0],
+      wins,
+      points,
+    }))}
   />
 );
 
@@ -164,15 +123,16 @@ export const ConstructorStandingsTable = ({
   linked: boolean;
 }) => (
   <Table
-    rows={rows}
-    rowKey={(row) => row.Constructor.constructorId}
-    columns={[
-      { header: 'Team', cell: (row) => teamCell(row.Constructor, linked) },
-      {
-        header: 'Nat',
-        className: styles.nationalityCell,
-        cell: (row) => row.Constructor.nationality,
-      },
-    ]}
+    nameHeader="Team"
+    rows={rows.map(({ Constructor, wins, points }) => ({
+      id: Constructor.constructorId,
+      name: maybeLink(
+        linked && `/teams/${Constructor.constructorId}`,
+        Constructor.name
+      ),
+      team: Constructor,
+      wins,
+      points,
+    }))}
   />
 );

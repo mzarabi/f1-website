@@ -1,14 +1,6 @@
 import { useState } from 'react';
-import {
-  Container,
-  Box,
-  Tabs,
-  Tab,
-  Select,
-  MenuItem,
-  FormControl,
-} from '@mui/material';
-import PageHeader from '../../components/PageHeader/PageHeader';
+import { useSearchParams } from 'react-router-dom';
+import { Container } from '@mui/material';
 import QueryState from '../../components/QueryState/QueryState';
 import {
   ConstructorStandingsTable,
@@ -18,34 +10,18 @@ import {
   useConstructorStandings,
   useDriverStandings,
 } from '../../hooks/queries';
-import styles from './StandingsPage.module.css';
 import sharedStyles from '../../styles/shared.module.css';
 
-interface TabPanelProps {
-  children?: React.ReactNode;
-  index: number;
-  value: number;
-}
-
-const TabPanel = (props: TabPanelProps) => {
-  const { children, value, index, ...other } = props;
-
-  return (
-    <div
-      role="tabpanel"
-      hidden={value !== index}
-      id={`standings-tabpanel-${index}`}
-      aria-labelledby={`standings-tab-${index}`}
-      {...other}
-    >
-      {value === index && <Box>{children}</Box>}
-    </div>
-  );
-};
+const VIEWS = [
+  { id: 'drivers', label: 'Drivers' },
+  { id: 'constructors', label: 'Constructors' },
+] as const;
 
 const StandingsPage = () => {
   const currentYear = new Date().getFullYear();
-  const [tabValue, setTabValue] = useState(0);
+  const [params, setParams] = useSearchParams();
+  const view =
+    params.get('view') === 'constructors' ? 'constructors' : 'drivers';
   const [pickedYear, setPickedYear] = useState<number>();
 
   // Until a year is picked, show the latest season that has standings.
@@ -64,70 +40,60 @@ const StandingsPage = () => {
 
   return (
     <div className={sharedStyles.pageBackground}>
-      <Container className={styles.container} maxWidth="xl" sx={{ py: 4 }}>
-        <PageHeader
-          title="Championship Standings"
-          stats={[
-            { label: 'Season', value: selectedYear ?? '--' },
-            {
-              label: 'Driver Leader Pts',
-              value: drivers.data?.items[0]?.points ?? '--',
-            },
-            {
-              label: 'Constructor Leader Pts',
-              value: constructors.data?.items[0]?.points ?? '--',
-            },
-          ]}
-        />
-
-        <Box className={styles.controlsBar}>
-          <Tabs
-            value={tabValue}
-            onChange={(_event, value: number) => setTabValue(value)}
-            className={styles.tabs}
-            TabIndicatorProps={{
-              style: {
-                display: 'none',
-              },
-            }}
-          >
-            <Tab label="Driver Standings" className={styles.tab} />
-            <Tab label="Constructor Standings" className={styles.tab} />
-          </Tabs>
-
-          <FormControl size="small" className={styles.yearControl}>
-            <Select
+      <Container maxWidth="xl" sx={{ py: 4 }}>
+        <header className={sharedStyles.header}>
+          <h1>Standings {selectedYear}</h1>
+          <div className={sharedStyles.controls}>
+            <div
+              className={sharedStyles.views}
+              role="group"
+              aria-label="Championship"
+            >
+              {VIEWS.map(({ id, label }) => (
+                <button
+                  key={id}
+                  type="button"
+                  aria-pressed={view === id}
+                  onClick={() =>
+                    setParams(id === 'drivers' ? {} : { view: id }, {
+                      replace: true,
+                    })
+                  }
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+            <select
+              className={sharedStyles.select}
+              aria-label="Season"
               value={selectedYear ?? ''}
               onChange={(e) => setPickedYear(Number(e.target.value))}
-              inputProps={{ 'aria-label': 'Season' }}
-              className={styles.yearSelect}
             >
               {yearOptions.map((year) => (
-                <MenuItem key={year} value={year}>
+                <option key={year} value={year}>
                   {year}
-                </MenuItem>
+                </option>
               ))}
-            </Select>
-          </FormControl>
-        </Box>
+            </select>
+          </div>
+        </header>
 
-        <TabPanel value={tabValue} index={0}>
+        {view === 'drivers' ? (
           <QueryState query={drivers}>
             <DriverStandingsTable
               linked={isLatest}
               rows={drivers.data?.items ?? []}
             />
           </QueryState>
-        </TabPanel>
-
-        <TabPanel value={tabValue} index={1}>
+        ) : (
           <QueryState query={constructors}>
             <ConstructorStandingsTable
               linked={isLatest}
               rows={constructors.data?.items ?? []}
             />
           </QueryState>
-        </TabPanel>
+        )}
       </Container>
     </div>
   );
