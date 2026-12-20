@@ -1,16 +1,67 @@
-#root {
-  margin: 0;
-  color: white;
-  min-height: 100vh;
-  font-family:
+:root {
+  --bg: #090b16;
+  --surface: #10141c;
+  --surface-raised: rgba(255, 255, 255, 0.03);
+  --border: rgba(255, 255, 255, 0.1);
+  --border-strong: rgba(255, 255, 255, 0.2);
+  --text: #ffffff;
+  --muted: rgba(255, 255, 255, 0.68);
+  --highlight: #ff6a5a;
+  /* Strength of the team-colour wash on cards and heroes. */
+  --glow: 0.22;
+
+  --radius: 16px;
+  --radius-sm: 10px;
+  --pill: 999px;
+
+  --gap: 1.5rem;
+  --pad: 1.25rem;
+
+  --text-page: clamp(1.8rem, 4vw, 2.5rem);
+  --text-hero: clamp(2.2rem, 4.5vw, 3.25rem);
+  --text-section: 1.15rem;
+  --text-body: 0.95rem;
+  --text-label: 0.72rem;
+  --tracking: 0.08em;
+
+  --font:
     -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen', 'Ubuntu',
     'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue', sans-serif;
+}
+
+/* On body, so dialogs and drawers outside #root get it too. */
+body {
+  margin: 0;
+  padding: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
-body {
-  margin: 0;
-  padding: 0;
-  background: #090b16;
+#root {
+  min-height: 100vh;
+}
+
+button,
+select {
+  font-family: inherit;
+}
+
+a:focus-visible,
+button:focus-visible,
+select:focus-visible,
+summary:focus-visible {
+  outline: 2px solid var(--highlight);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    transition: none !important;
+  }
 }

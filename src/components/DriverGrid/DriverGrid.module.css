@@ -1,7 +1,12 @@
 .grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-  gap: 1.25rem;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+/* Wider than they are in the team panels, so less tall to match. */
+.grid .driverCard {
+  aspect-ratio: 1;
 }
 
 .pair {
@@ -24,32 +29,13 @@
 }
 
 .driverCard {
+  composes: surface teamGlow interactive from '../../styles/shared.module.css';
   position: relative;
   overflow: hidden;
   display: flex;
   flex-direction: column;
   justify-content: flex-end;
   aspect-ratio: 4/5;
-  border-radius: 20px;
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  background: radial-gradient(
-      circle at top right,
-      rgba(var(--team-rgb), 0.45),
-      transparent 70%
-    )
-    #10141c;
-  background-origin: border-box;
-  color: #ffffff;
-  text-decoration: none;
-  transition:
-    transform 0.28s ease,
-    border-color 0.28s ease;
-}
-
-.driverCard:hover,
-.driverCard:focus-visible {
-  transform: translateY(-6px);
-  border-color: rgb(var(--team-rgb));
 }
 
 .driverCard::before {
@@ -84,7 +70,7 @@
   color: rgba(255, 255, 255, 0.3);
   font-size: 3rem;
   font-weight: 800;
-  letter-spacing: 0.08em;
+  letter-spacing: var(--tracking);
 }
 
 .cardTopRow {
@@ -99,11 +85,11 @@
 
 .position,
 .points {
-  border-radius: 999px;
+  border-radius: var(--pill);
   padding: 0.2rem 0.6rem;
-  border: 1px solid rgba(255, 255, 255, 0.18);
+  border: 1px solid var(--border-strong);
   background: rgba(0, 0, 0, 0.55);
-  font-size: 0.75rem;
+  font-size: var(--text-label);
   font-weight: 700;
 }
 
@@ -134,6 +120,18 @@
   font-weight: 600;
 }
 
+@media (max-width: 1000px) {
+  .grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 700px) {
+  .grid .driverCard {
+    aspect-ratio: 4/5;
+  }
+}
+
 @media (max-width: 600px) {
   .grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -150,6 +148,6 @@
 
   .driverFirstName,
   .team {
-    font-size: 0.75rem;
+    font-size: var(--text-label);
   }
 }

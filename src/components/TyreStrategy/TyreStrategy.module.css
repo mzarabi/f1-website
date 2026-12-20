@@ -47,12 +47,12 @@
   bottom: 0;
   box-sizing: border-box;
   overflow: hidden;
-  border-right: 2px solid #10141c;
+  border-right: 2px solid var(--surface);
   border-radius: 4px;
   padding-left: 0.35rem;
   line-height: 1.25rem;
   white-space: nowrap;
-  font-size: 0.72rem;
+  font-size: var(--text-label);
   color: #090b16;
 }
 
@@ -62,7 +62,7 @@
 
 .stint.soft,
 .stint.wet {
-  color: #ffffff;
+  color: var(--text);
 }
 
 .medium {

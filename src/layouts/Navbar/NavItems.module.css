@@ -5,14 +5,8 @@
 .drawer :global(.MuiPaper-root) {
   color: white;
   width: 270px;
-  border-left: 1px solid rgba(255, 255, 255, 0.08);
-  background:
-    radial-gradient(
-      circle at top right,
-      rgba(255, 24, 1, 0.22),
-      transparent 42%
-    ),
-    linear-gradient(135deg, rgba(18, 20, 28, 0.98), rgba(10, 12, 18, 0.98));
+  border-left: 1px solid var(--border);
+  background: var(--surface);
 }
 
 .drawerHeader {
@@ -36,7 +30,7 @@
 }
 
 .drawerList :global(.MuiListItemButton-root) {
-  border-radius: 12px;
+  border-radius: var(--pill);
   border: 1px solid transparent;
   padding: 0.7rem 0.85rem;
 }
@@ -48,8 +42,8 @@
 }
 
 .activeDrawerItem {
-  color: #090b16 !important;
-  background: #ffffff !important;
+  color: var(--bg) !important;
+  background: var(--text) !important;
 }
 
 .drawer :global(.MuiListItemButton-root:hover) {

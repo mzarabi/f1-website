@@ -1,23 +1,19 @@
 .hero {
+  composes: surface from '../../styles/shared.module.css';
   display: grid;
   grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
-  gap: 1.5rem;
-  margin-bottom: 1.5rem;
+  gap: var(--gap);
+  margin-bottom: var(--gap);
   overflow: hidden;
-  border-radius: 24px;
-  border: 1px solid rgba(255, 255, 255, 0.1);
   background:
     radial-gradient(
       circle at top right,
-      color-mix(in srgb, var(--accent) 30%, transparent),
-      transparent 55%
+      color-mix(in srgb, var(--accent) calc(var(--glow) * 100%), transparent),
+      transparent 70%
     ),
-    #10141c;
-  color: #ffffff;
-  /* Stops the gradient tiling into the border, which drew a stray edge line. */
+    var(--surface);
   background-origin: border-box;
 }
-
 .content {
   align-self: center;
   padding: 2rem;
@@ -25,7 +21,7 @@
 
 .kicker {
   margin: 0;
-  color: rgba(255, 255, 255, 0.75);
+  color: var(--muted);
   font-weight: 600;
 }
 
@@ -36,7 +32,7 @@
 
 .title {
   margin: 0.25rem 0 1.5rem;
-  font-size: clamp(2.2rem, 5vw, 3.75rem);
+  font-size: var(--text-hero);
   line-height: 1.05;
 }
 

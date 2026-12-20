@@ -1,11 +1,49 @@
 .pageBackground {
   min-height: 100vh;
-  background: transparent;
-  position: relative;
 }
 
-.pageBackground::before {
-  content: none;
+/*
+ * Building blocks, used through "composes". They sit in a layer so a module's
+ * own rules always beat them, whichever stylesheet happens to load first.
+ */
+@layer blocks {
+  .surface {
+    border-radius: var(--radius);
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+  }
+
+  .panel {
+    composes: surface;
+    margin-bottom: var(--gap);
+    padding: var(--pad);
+  }
+
+  /* Set --team-rgb on the element. */
+  .teamGlow {
+    background: radial-gradient(
+        circle at top right,
+        rgba(var(--team-rgb), var(--glow)),
+        transparent 70%
+      )
+      var(--surface);
+    /* Stops the gradient tiling into the border, which drew a stray edge line. */
+    background-origin: border-box;
+  }
+
+  .interactive {
+    text-decoration: none;
+    transition:
+      transform 0.2s ease,
+      border-color 0.2s ease;
+  }
+
+  .interactive:hover,
+  .interactive:focus-visible {
+    transform: translateY(-3px);
+    border-color: rgb(var(--team-rgb, 255, 106, 90));
+  }
 }
 
 /* Compact page title, with room for controls on the right. */
@@ -16,12 +54,12 @@
   justify-content: space-between;
   gap: 1rem;
   margin-bottom: 1.5rem;
-  color: #ffffff;
+  color: var(--text);
 }
 
 .header h1 {
   margin: 0;
-  font-size: clamp(1.8rem, 4vw, 2.5rem);
+  font-size: var(--text-page);
 }
 
 /* Pill toggle between views of the same page or panel. */
@@ -29,25 +67,25 @@
   display: flex;
   gap: 0.25rem;
   padding: 0.3rem;
-  border-radius: 999px;
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  background: #10141c;
+  border-radius: var(--pill);
+  border: 1px solid var(--border);
+  background: var(--surface);
 }
 
 .views button {
   padding: 0.45rem 1rem;
   border: 0;
-  border-radius: 999px;
+  border-radius: var(--pill);
   background: transparent;
-  color: rgba(255, 255, 255, 0.74);
+  color: var(--muted);
   font: inherit;
   font-weight: 700;
   cursor: pointer;
 }
 
 .views button[aria-pressed='true'] {
-  background: #ffffff;
-  color: #090b16;
+  background: var(--text);
+  color: var(--bg);
 }
 
 .controls {
@@ -61,9 +99,9 @@
   appearance: none;
   padding: 0 2.75rem 0 1.25rem;
   min-height: 2.75rem;
-  border-radius: 999px;
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  background: #10141c
+  border-radius: var(--pill);
+  border: 1px solid var(--border);
+  background: var(--surface)
     url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1 1.5l5 5 5-5'/%3E%3C/svg%3E")
     no-repeat right 1.1rem center;
   color: #ffffff;

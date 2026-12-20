@@ -22,9 +22,10 @@
   width: min(1100px, 96vw);
   max-height: 92vh;
   padding: 1.25rem;
-  border-radius: 24px;
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  background: #10141c;
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
   cursor: zoom-out;
 }
 
@@ -40,10 +41,10 @@
   display: block;
   margin: 0.75rem auto 0;
   padding: 0.45rem 1.25rem;
-  border-radius: 999px;
-  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: var(--pill);
+  border: 1px solid var(--border-strong);
   background: transparent;
-  color: #ffffff;
+  color: var(--text);
   font: inherit;
   font-weight: 700;
   cursor: pointer;

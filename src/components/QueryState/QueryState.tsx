@@ -10,14 +10,21 @@ const QueryState = ({ query, children }: QueryStateProps) => {
   if (query.isLoading) {
     return (
       <Box display="flex" justifyContent="center" py={8}>
-        <CircularProgress sx={{ color: '#ff1801' }} />
+        <CircularProgress sx={{ color: 'var(--highlight)' }} />
       </Box>
     );
   }
 
   if (query.error) {
     return (
-      <Box textAlign="center" py={6} role="alert">
+      <Box
+        textAlign="center"
+        py={6}
+        role="alert"
+        border="1px solid var(--border)"
+        borderRadius="var(--radius)"
+        bgcolor="var(--surface)"
+      >
         <Typography sx={{ color: '#fff', mb: 2 }}>
           Unable to load F1 data. {query.error.message}
         </Typography>

@@ -30,7 +30,7 @@ const LoadingFallback = () => (
     alignItems="center"
     minHeight="60vh"
   >
-    <CircularProgress sx={{ color: '#b40600' }} />
+    <CircularProgress sx={{ color: 'var(--highlight)' }} />
   </Box>
 );
 

@@ -24,7 +24,7 @@
 .tooltip span {
   width: 10px;
   height: 10px;
-  border-radius: 999px;
+  border-radius: var(--pill);
 }
 
 .plot {
@@ -38,7 +38,7 @@
 }
 
 .plot text {
-  fill: rgba(255, 255, 255, 0.6);
+  fill: var(--muted);
   font-size: 12px;
 }
 
@@ -55,7 +55,7 @@
 }
 
 .marker {
-  stroke: #10141c;
+  stroke: var(--surface);
   stroke-width: 2;
 }
 
@@ -64,8 +64,8 @@
   top: 0;
   min-width: 170px;
   padding: 0.6rem 0.75rem;
-  border-radius: 10px;
-  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-strong);
   background: #1a1f2b;
   font-size: 0.8rem;
   pointer-events: none;
@@ -84,7 +84,7 @@
 
 .table summary {
   cursor: pointer;
-  color: rgba(255, 255, 255, 0.68);
+  color: var(--muted);
 }
 
 .table div {

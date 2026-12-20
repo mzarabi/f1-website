@@ -1,10 +1,7 @@
 .container {
+  composes: surface from '../../styles/shared.module.css';
   overflow-x: auto;
-  padding: 0.5rem 1.25rem;
-  border-radius: 24px;
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  background: #10141c;
-  color: #ffffff;
+  padding: 0.5rem var(--pad);
 }
 
 .table {
@@ -18,7 +15,7 @@
   padding: 0.65rem 0.75rem 0.65rem 0;
   text-align: left;
   white-space: nowrap;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  border-bottom: 1px solid var(--border);
 }
 
 .table tbody tr:last-child td {
@@ -30,8 +27,8 @@
 }
 
 .table th {
-  color: rgba(255, 255, 255, 0.68);
-  font-size: 0.75rem;
+  color: var(--muted);
+  font-size: var(--text-label);
   text-transform: uppercase;
 }
 
@@ -66,7 +63,7 @@
 
 .bar {
   height: 0.5rem;
-  border-radius: 999px;
+  border-radius: var(--pill);
   background: rgb(var(--team-rgb));
 }
 
@@ -75,7 +72,7 @@
 }
 
 .gap {
-  color: rgba(255, 255, 255, 0.6);
+  color: var(--muted);
 }
 
 .points {

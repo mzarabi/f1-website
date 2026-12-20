@@ -1,28 +1,9 @@
 .card {
+  composes: surface teamGlow interactive from '../../styles/shared.module.css';
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   height: 230px;
   overflow: hidden;
-  border-radius: 24px;
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  background: radial-gradient(
-      circle at top right,
-      rgba(var(--team-rgb), 0.45),
-      transparent 70%
-    )
-    #10141c;
-  background-origin: border-box;
-  color: #ffffff;
-  text-decoration: none;
-  transition:
-    transform 0.28s ease,
-    border-color 0.28s ease;
-}
-
-.card:hover,
-.card:focus-visible {
-  transform: translateY(-4px);
-  border-color: rgb(var(--team-rgb));
 }
 
 .text {
@@ -36,7 +17,7 @@
 }
 
 .text p {
-  color: rgba(255, 255, 255, 0.72);
+  color: var(--muted);
 }
 
 .text h2 {
@@ -47,14 +28,14 @@
 
 .text .label {
   text-transform: uppercase;
-  letter-spacing: 0.1em;
-  font-size: 0.72rem;
+  letter-spacing: var(--tracking);
+  font-size: var(--text-label);
   font-weight: 700;
 }
 
 .text .points {
   margin-top: 0.75rem;
-  color: #ffffff;
+  color: var(--text);
   font-size: 1.6rem;
   font-weight: 800;
 }
