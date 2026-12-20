@@ -2,6 +2,7 @@ import { useDriverStandings, useSeasonResults } from '../../hooks/queries';
 import { byDriver, cumulativePoints } from '../../utils/season';
 import PointsChart from '../PointsChart/PointsChart';
 import QueryState from '../QueryState/QueryState';
+import { RecapSkeleton } from '../Skeleton/layouts';
 import StatGrid from '../StatGrid/StatGrid';
 
 /** How the drivers' title fight has unfolded. */
@@ -24,7 +25,10 @@ const SeasonRecap = () => {
     }));
 
   return (
-    <QueryState query={results}>
+    <QueryState
+      query={standings.data ? results : standings}
+      skeleton={<RecapSkeleton />}
+    >
       <StatGrid
         stats={[
           {

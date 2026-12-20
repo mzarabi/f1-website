@@ -4,6 +4,7 @@ import { useDriverPhoto } from '../../hooks/useDriverPhoto';
 import type { DriverStanding } from '../../types/f1';
 import { hexToRgb } from '../../utils/color';
 import LazyImage from '../common/LazyImage';
+import Skeleton from '../Skeleton/Skeleton';
 import styles from './DriverGrid.module.css';
 
 const DriverCard = ({
@@ -15,7 +16,7 @@ const DriverCard = ({
 }) => {
   const { Driver: driver, points } = standing;
   const team = standing.Constructors[0];
-  const photo = useDriverPhoto(driver);
+  const { photo, isLoading } = useDriverPhoto(driver);
   const color = getTeam(team?.constructorId).color ?? '#5d5d5d';
 
   return (
@@ -31,6 +32,8 @@ const DriverCard = ({
             alt={`${driver.givenName} ${driver.familyName}`}
             className={styles.driverImage}
           />
+        ) : isLoading ? (
+          <Skeleton height="100%" />
         ) : (
           <div className={styles.driverFallback}>{driver.code}</div>
         )}

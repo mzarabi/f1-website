@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import { hexToRgb } from '../../utils/color';
+import Skeleton from '../Skeleton/Skeleton';
 import styles from './FeatureCard.module.css';
 
 interface FeatureCardProps {
@@ -10,6 +11,7 @@ interface FeatureCardProps {
   points: string;
   color?: string;
   image?: string;
+  imageLoading?: boolean;
   /** Portraits are cropped to the upper body; cars are shown whole. */
   variant: 'portrait' | 'car';
 }
@@ -22,6 +24,7 @@ const FeatureCard = ({
   points,
   color = '#ff1801',
   image,
+  imageLoading,
   variant,
 }: FeatureCardProps) => (
   <Link
@@ -36,6 +39,7 @@ const FeatureCard = ({
       <p className={styles.points}>{points} PTS</p>
     </div>
     {image && <img src={image} alt="" />}
+    {imageLoading && <Skeleton height="75%" sx={{ alignSelf: 'center' }} />}
   </Link>
 );
 

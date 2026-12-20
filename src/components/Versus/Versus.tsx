@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import { SERIES_COLORS } from '../../utils/chartColors';
 import type { HeadToHead } from '../../utils/season';
+import { TextSkeleton } from '../Skeleton/layouts';
 import styles from './Versus.module.css';
 
 interface VersusProps {
@@ -11,6 +12,7 @@ interface VersusProps {
   slot: number;
   /** False while qualifying is loading, or if it failed to. */
   hasQualifying: boolean;
+  qualifyingLoading: boolean;
   /** Tighter spacing, so that stacked comparisons fit beside the chart. */
   compact: boolean;
 }
@@ -20,6 +22,7 @@ const Versus = ({
   driverName,
   slot,
   hasQualifying,
+  qualifyingLoading,
   compact,
 }: VersusProps) => {
   const { teammate } = comparison;
@@ -54,7 +57,13 @@ const Versus = ({
             <dt>{label}</dt>
             {values.map((value, i) => (
               <dd key={i}>
-                {label === 'Qualifying H2H' && !hasQualifying ? '–' : value}
+                {label !== 'Qualifying H2H' || hasQualifying ? (
+                  value
+                ) : qualifyingLoading ? (
+                  <TextSkeleton width="2ch" />
+                ) : (
+                  '–'
+                )}
               </dd>
             ))}
             <dd className={styles.bar} aria-hidden="true">

@@ -53,12 +53,14 @@
   border: 1px solid var(--border-strong);
 }
 
+/* The shape of the outline images, so the space is held before they load. */
 .track {
-  aspect-ratio: 16/9;
+  aspect-ratio: 599/421;
   margin: 0.5rem 0;
 }
 
 .track img {
+  display: block;
   width: 100%;
   height: 100%;
   object-fit: contain;
@@ -97,7 +99,7 @@
   margin-bottom: 0.85rem;
 }
 
-.winner span {
+.winner span:first-child {
   display: block;
   color: var(--muted);
   font-size: var(--text-label);

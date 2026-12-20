@@ -7,6 +7,11 @@ import {
   useConstructorStandings,
   useDriverStandings,
 } from '../../hooks/queries';
+import {
+  DriverGridSkeleton,
+  LineupsSkeleton,
+  TextSkeleton,
+} from '../../components/Skeleton/layouts';
 import sharedStyles from '../../styles/shared.module.css';
 
 const VIEWS = [
@@ -31,7 +36,9 @@ const DriversPage = () => {
     <div className={sharedStyles.pageBackground}>
       <Container maxWidth="xl" sx={{ py: 4 }}>
         <header className={sharedStyles.header}>
-          <h1>Drivers {query.data?.season}</h1>
+          <h1>
+            Drivers {query.isPending ? <TextSkeleton /> : query.data?.season}
+          </h1>
           <div
             className={sharedStyles.views}
             role="group"
@@ -54,7 +61,12 @@ const DriversPage = () => {
           </div>
         </header>
 
-        <QueryState query={view === 'teams' ? constructors : query}>
+        <QueryState
+          query={view === 'teams' ? [query, constructors] : query}
+          skeleton={
+            view === 'teams' ? <LineupsSkeleton /> : <DriverGridSkeleton />
+          }
+        >
           {view === 'teams' ? (
             <TeamLineups
               teams={constructors.data?.items ?? []}

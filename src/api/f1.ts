@@ -85,6 +85,21 @@ export const getSeasonResults = async (season: number) =>
     await getAllRaces<SprintRace>(`${season}/sprint/`)
   );
 
-/** A race split across pages appears twice; headToHead looks through both. */
-export const getSeasonQualifying = (season: number) =>
-  getAllRaces<QualifyingRace>(`${season}/qualifying/`);
+/**
+ * Qualifying for the given teams only: the whole grid takes enough requests to
+ * hit the rate limit. A round can appear once per team; headToHead reads both.
+ */
+export const getTeamQualifying = async (
+  season: number,
+  constructorIds: string[]
+) => {
+  const races: QualifyingRace[] = [];
+  for (const id of constructorIds) {
+    races.push(
+      ...(await getAllRaces<QualifyingRace>(
+        `${season}/constructors/${id}/qualifying/`
+      ))
+    );
+  }
+  return races;
+};

@@ -2,6 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 import { getStints } from '../../api/openf1';
 import type { Result } from '../../types/f1';
 import QueryState from '../QueryState/QueryState';
+import { TyreSkeleton } from '../Skeleton/layouts';
 import styles from './TyreStrategy.module.css';
 
 const COMPOUNDS: Record<string, { label: string; className: string }> = {
@@ -33,7 +34,7 @@ const TyreStrategy = ({ season, type, start, results }: TyreStrategyProps) => {
   const starters = results.filter((r) => r.status !== 'Did not start');
 
   return (
-    <QueryState query={query}>
+    <QueryState query={query} skeleton={<TyreSkeleton />}>
       {stints.length === 0 ? (
         <p>No tyre data for this session.</p>
       ) : (

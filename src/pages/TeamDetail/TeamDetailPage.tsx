@@ -13,6 +13,11 @@ import {
   cumulativePoints,
   getStats,
 } from '../../utils/season';
+import {
+  DetailSkeleton,
+  SeasonDetailSkeleton,
+  TextSkeleton,
+} from '../../components/Skeleton/layouts';
 import sharedStyles from '../../styles/shared.module.css';
 
 const TeamDetailPage = () => {
@@ -48,10 +53,16 @@ const TeamDetailPage = () => {
     .sort((a, b) => b.points - a.points);
   const car = getTeam(constructorId).photo;
 
+  const fromResults = (value: React.ReactNode) =>
+    results.isPending ? <TextSkeleton /> : results.data ? value : '-';
+
   return (
     <div className={sharedStyles.pageBackground}>
       <Container maxWidth="xl" sx={{ py: 4 }}>
-        <QueryState query={standings}>
+        <QueryState
+          query={standings}
+          skeleton={<DetailSkeleton variant="car" />}
+        >
           {standing ? (
             <>
               <DetailHero
@@ -73,24 +84,24 @@ const TeamDetailPage = () => {
                   { label: 'Wins', value: standing.wins },
                   {
                     label: 'Podiums',
-                    value: results.data ? stats.podiums : '-',
+                    value: fromResults(stats.podiums),
                   },
                   {
                     label: 'Pole starts',
-                    value: results.data ? stats.poleStarts : '-',
+                    value: fromResults(stats.poleStarts),
                   },
                   {
                     label: 'Best finish',
-                    value: stats.best ? `P${stats.best}` : '-',
+                    value: fromResults(stats.best ? `P${stats.best}` : '-'),
                   },
                   {
                     label: 'Not classified',
-                    value: results.data ? stats.notClassified : '-',
+                    value: fromResults(stats.notClassified),
                   },
                 ]}
               />
 
-              <QueryState query={results}>
+              <QueryState query={results} skeleton={<SeasonDetailSkeleton />}>
                 <div className={styles.split}>
                   <Panel title="Points progression by driver">
                     <PointsChart rounds={rounds} series={drivers} />

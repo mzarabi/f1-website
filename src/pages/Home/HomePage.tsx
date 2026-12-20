@@ -27,6 +27,12 @@ import {
   hasSprint,
 } from '../../utils/race';
 import styles from './HomePage.module.css';
+import {
+  FeatureCardSkeleton,
+  NextRaceSkeleton,
+  RowsSkeleton,
+  TextSkeleton,
+} from '../../components/Skeleton/layouts';
 import sharedStyles from '../../styles/shared.module.css';
 
 const NextRace = ({ race }: { race: Race }) => (
@@ -71,7 +77,7 @@ const HomePage = () => {
   const driver = drivers.data?.items[0];
   const constructor = constructors.data?.items[0];
   const latestRace = latest.data?.items[0];
-  const photo = useDriverPhoto(driver?.Driver);
+  const { photo, isLoading: photoLoading } = useDriverPhoto(driver?.Driver);
   const team = driver?.Constructors[0];
   const winningTeam = constructor?.Constructor;
 
@@ -79,13 +85,22 @@ const HomePage = () => {
     <div className={sharedStyles.pageBackground}>
       <Container maxWidth="xl" sx={{ py: 4 }}>
         <header className={sharedStyles.header}>
-          <h1>{season} Season</h1>
+          <h1>{drivers.isPending ? <TextSkeleton /> : season} Season</h1>
           {seasonOver && <span className={styles.status}>Season complete</span>}
         </header>
 
+        {schedule.isPending && <NextRaceSkeleton />}
         {nextRace && <NextRace race={nextRace} />}
 
-        <QueryState query={drivers}>
+        <QueryState
+          query={[drivers, constructors]}
+          skeleton={
+            <div className={styles.leaders}>
+              <FeatureCardSkeleton variant="portrait" />
+              <FeatureCardSkeleton variant="car" />
+            </div>
+          }
+        >
           <div className={styles.leaders}>
             {driver && (
               <FeatureCard
@@ -97,6 +112,7 @@ const HomePage = () => {
                 points={driver.points}
                 color={getTeam(team?.constructorId).color}
                 image={photo}
+                imageLoading={photoLoading}
               />
             )}
             {constructor && winningTeam && (
@@ -122,7 +138,7 @@ const HomePage = () => {
           {/* Matches the chart panel's height. */}
           <div className={layout.fill}>
             <Panel title={latestRace?.raceName ?? 'Latest race'}>
-              <QueryState query={latest}>
+              <QueryState query={latest} skeleton={<RowsSkeleton rows={10} />}>
                 {latestRace ? (
                   <>
                     <ol className={styles.results}>

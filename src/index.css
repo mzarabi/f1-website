@@ -9,6 +9,7 @@
   --highlight: #ff6a5a;
   /* Strength of the team-colour wash on cards and heroes. */
   --glow: 0.22;
+  --skeleton: rgba(255, 255, 255, 0.08);
 
   --radius: 16px;
   --radius-sm: 10px;
@@ -63,5 +64,10 @@ summary:focus-visible {
   *::after {
     scroll-behavior: auto !important;
     transition: none !important;
+  }
+
+  .MuiSkeleton-root,
+  .MuiSkeleton-root::after {
+    animation: none !important;
   }
 }

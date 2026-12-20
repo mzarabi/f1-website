@@ -1,3 +1,4 @@
+import Skeleton from '../Skeleton/Skeleton';
 import StatGrid from '../StatGrid/StatGrid';
 import styles from './DetailHero.module.css';
 
@@ -6,6 +7,7 @@ interface DetailHeroProps {
   title: string;
   stats: { label: string; value: React.ReactNode }[];
   image?: { src: string; alt: string };
+  imageLoading?: boolean;
   /** Portraits are cropped to the upper body; cars are shown whole. */
   variant: 'portrait' | 'car';
   color?: string;
@@ -16,6 +18,7 @@ const DetailHero = ({
   title,
   stats,
   image,
+  imageLoading,
   variant,
   color = '#ff1801',
 }: DetailHeroProps) => (
@@ -29,6 +32,9 @@ const DetailHero = ({
       <StatGrid stats={stats} />
     </div>
     {image && <img className={styles.image} src={image.src} alt={image.alt} />}
+    {imageLoading && (
+      <Skeleton height={300} sx={{ alignSelf: 'center', mr: 3 }} />
+    )}
   </header>
 );
 

@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Skeleton } from '@mui/material';
+import Skeleton from '../Skeleton/Skeleton';
 
 interface LazyImageProps {
   src: string;

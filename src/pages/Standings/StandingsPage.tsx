@@ -10,6 +10,10 @@ import {
   useConstructorStandings,
   useDriverStandings,
 } from '../../hooks/queries';
+import {
+  StandingsSkeleton,
+  TextSkeleton,
+} from '../../components/Skeleton/layouts';
 import sharedStyles from '../../styles/shared.module.css';
 
 const VIEWS = [
@@ -42,7 +46,14 @@ const StandingsPage = () => {
     <div className={sharedStyles.pageBackground}>
       <Container maxWidth="xl" sx={{ py: 4 }}>
         <header className={sharedStyles.header}>
-          <h1>Standings {selectedYear}</h1>
+          <h1>
+            Standings{' '}
+            {selectedYear === undefined && drivers.isPending ? (
+              <TextSkeleton />
+            ) : (
+              selectedYear
+            )}
+          </h1>
           <div className={sharedStyles.controls}>
             <div
               className={sharedStyles.views}
@@ -80,14 +91,21 @@ const StandingsPage = () => {
         </header>
 
         {view === 'drivers' ? (
-          <QueryState query={drivers}>
+          <QueryState
+            query={drivers}
+            skeleton={<StandingsSkeleton rows={20} />}
+          >
             <DriverStandingsTable
               linked={isLatest}
               rows={drivers.data?.items ?? []}
             />
           </QueryState>
         ) : (
-          <QueryState query={constructors}>
+          <QueryState
+            // Constructors wait for the drivers to say which year to load.
+            query={selectedYear === undefined ? drivers : constructors}
+            skeleton={<StandingsSkeleton rows={10} />}
+          >
             <ConstructorStandingsTable
               linked={isLatest}
               rows={constructors.data?.items ?? []}

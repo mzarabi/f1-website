@@ -5,6 +5,10 @@ import {
   useConstructorStandings,
   useDriverStandings,
 } from '../../hooks/queries';
+import {
+  TeamGridSkeleton,
+  TextSkeleton,
+} from '../../components/Skeleton/layouts';
 import sharedStyles from '../../styles/shared.module.css';
 
 const ConstructorsPage = () => {
@@ -15,10 +19,12 @@ const ConstructorsPage = () => {
     <div className={sharedStyles.pageBackground}>
       <Container maxWidth="xl" sx={{ py: 4 }}>
         <header className={sharedStyles.header}>
-          <h1>Teams {query.data?.season}</h1>
+          <h1>
+            Teams {query.isPending ? <TextSkeleton /> : query.data?.season}
+          </h1>
         </header>
 
-        <QueryState query={query}>
+        <QueryState query={[query, drivers]} skeleton={<TeamGridSkeleton />}>
           <ConstructorGrid
             standings={query.data?.items ?? []}
             drivers={drivers.data?.items ?? []}

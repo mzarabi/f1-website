@@ -6,13 +6,17 @@ import { useSchedule, useWinners } from '../../hooks/queries';
 import { formatDateRange } from '../../utils/date';
 import { getRaceStatus, hasSprint } from '../../utils/race';
 import styles from './SchedulePage.module.css';
+import {
+  ScheduleSkeleton,
+  TextSkeleton,
+} from '../../components/Skeleton/layouts';
 import sharedStyles from '../../styles/shared.module.css';
 
 const SchedulePage = () => {
   const schedule = useSchedule();
   const season = schedule.data?.season;
   const races = schedule.data?.items ?? [];
-  const { data: winners } = useWinners(season);
+  const { data: winners, isLoading: winnersLoading } = useWinners(season);
 
   const completed = races.filter(
     (race) => getRaceStatus(race, races) === 'past'
@@ -22,7 +26,7 @@ const SchedulePage = () => {
     <div className={sharedStyles.pageBackground}>
       <Container maxWidth="xl" sx={{ py: 4 }}>
         <header className={sharedStyles.header}>
-          <h1>Calendar {season}</h1>
+          <h1>Calendar {schedule.isPending ? <TextSkeleton /> : season}</h1>
           {races.length > 0 && (
             <span className={styles.progress}>
               {completed} of {races.length} races completed
@@ -30,7 +34,7 @@ const SchedulePage = () => {
           )}
         </header>
 
-        <QueryState query={schedule}>
+        <QueryState query={schedule} skeleton={<ScheduleSkeleton />}>
           <div className={styles.grid}>
             {races.map((race) => {
               const status = getRaceStatus(race, races);
@@ -74,6 +78,12 @@ const SchedulePage = () => {
                     {race.Circuit.Location.country}
                   </p>
 
+                  {winnersLoading && status === 'past' && (
+                    <p className={styles.winner}>
+                      <span>Winner</span>
+                      <TextSkeleton width="60%" />
+                    </p>
+                  )}
                   {winner && (
                     <p
                       className={styles.winner}

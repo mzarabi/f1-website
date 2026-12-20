@@ -23,6 +23,12 @@ import {
   hasSprint,
 } from '../../utils/race';
 import styles from './RaceDetailPage.module.css';
+import {
+  BlockSkeleton,
+  RaceSkeleton,
+  RowsSkeleton,
+  TyreSkeleton,
+} from '../../components/Skeleton/layouts';
 import sharedStyles from '../../styles/shared.module.css';
 
 const ResultsTable = ({ results }: { results: Result[] }) => (
@@ -86,6 +92,9 @@ const RaceDetailPage = () => {
     (!!race?.Qualifying && toDate(race.Qualifying) < new Date());
   const pole = usePole(schedule.data?.season, round, qualified);
 
+  // These are disabled until their session has been run, so not "pending".
+  const highlightsLoading =
+    result.isLoading || sprint.isLoading || pole.isLoading;
   const shownResults = showSprint ? sprint.data : results;
   const shownSession = showSprint ? race?.Sprint : race;
 
@@ -104,7 +113,7 @@ const RaceDetailPage = () => {
           ← Calendar
         </Link>
 
-        <QueryState query={schedule}>
+        <QueryState query={schedule} skeleton={<RaceSkeleton />}>
           {race ? (
             <>
               <header className={styles.hero}>
@@ -123,7 +132,11 @@ const RaceDetailPage = () => {
                   {status !== 'past' && (
                     <p className={styles.countdown}>{formatCountdown(race)}</p>
                   )}
-                  {highlights.length > 0 && <StatGrid stats={highlights} />}
+                  {highlightsLoading ? (
+                    <BlockSkeleton height={75} />
+                  ) : (
+                    highlights.length > 0 && <StatGrid stats={highlights} />
+                  )}
                 </div>
 
                 <CircuitMap
@@ -153,7 +166,10 @@ const RaceDetailPage = () => {
                         ))}
                       </div>
                     )}
-                    <QueryState query={showSprint ? sprint : result}>
+                    <QueryState
+                      query={showSprint ? sprint : result}
+                      skeleton={<RowsSkeleton rows={20} />}
+                    >
                       {shownResults?.length ? (
                         <ResultsTable results={shownResults} />
                       ) : (
@@ -177,6 +193,13 @@ const RaceDetailPage = () => {
                   </Panel>
                 </div>
               </div>
+
+              {Number(race.season) >= OPENF1_FIRST_SEASON &&
+                (showSprint ? sprint : result).isLoading && (
+                  <Panel title="Tyre strategy">
+                    <TyreSkeleton />
+                  </Panel>
+                )}
 
               {Number(race.season) >= OPENF1_FIRST_SEASON &&
                 shownSession &&

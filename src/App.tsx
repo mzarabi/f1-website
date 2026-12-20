@@ -1,6 +1,7 @@
 import React, { Suspense } from 'react';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
-import { CircularProgress, Box } from '@mui/material';
+import { Container } from '@mui/material';
+import Skeleton from './components/Skeleton/Skeleton';
 import NavBar from './layouts/Navbar/NavBar';
 import ScrollToTop from './components/ScrollToTop/ScrollToTop';
 
@@ -23,15 +24,11 @@ const ConstructorsPage = React.lazy(
   () => import('./pages/Constructors/ConstructorsPage')
 );
 
+// Shown while a page's code loads, ahead of the page's own data skeletons.
 const LoadingFallback = () => (
-  <Box
-    display="flex"
-    justifyContent="center"
-    alignItems="center"
-    minHeight="60vh"
-  >
-    <CircularProgress sx={{ color: 'var(--highlight)' }} />
-  </Box>
+  <Container maxWidth="xl" sx={{ py: 4 }} role="status" aria-label="Loading">
+    <Skeleton height={400} />
+  </Container>
 );
 
 const App = () => {

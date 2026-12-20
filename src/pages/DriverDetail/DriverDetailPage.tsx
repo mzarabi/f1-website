@@ -10,8 +10,8 @@ import { useDriverPhoto } from '../../hooks/useDriverPhoto';
 import { getTeam } from '../../data/teams';
 import {
   useDriverStandings,
-  useSeasonQualifying,
   useSeasonResults,
+  useTeamQualifying,
 } from '../../hooks/queries';
 import {
   byDriver,
@@ -19,6 +19,11 @@ import {
   getStats,
   headToHead,
 } from '../../utils/season';
+import {
+  DetailSkeleton,
+  SeasonDetailSkeleton,
+  TextSkeleton,
+} from '../../components/Skeleton/layouts';
 import sharedStyles from '../../styles/shared.module.css';
 
 const name = (driver: { givenName: string; familyName: string }) =>
@@ -29,11 +34,6 @@ const DriverDetailPage = () => {
   const standings = useDriverStandings();
   const season = standings.data?.season;
   const results = useSeasonResults(season);
-  // Waits for the results so the two don't compete for the API's rate limit.
-  const { data: qualifying } = useSeasonQualifying(
-    results.data ? season : undefined
-  );
-
   const standing = standings.data?.items.find(
     (s) => s.Driver.driverId === driverId
   );
@@ -45,6 +45,14 @@ const DriverDetailPage = () => {
   });
   const team = entries.at(-1)?.result.Constructor;
   const stats = getStats(rounds, byDriver(driverId));
+  // Every team they drove for, which the results have to say first.
+  const teamIds = [
+    ...new Set(entries.map((e) => e.result.Constructor.constructorId)),
+  ];
+  const { data: qualifying, isLoading: qualifyingLoading } = useTeamQualifying(
+    season,
+    teamIds
+  );
   const comparisons = headToHead(rounds, driverId, qualifying);
   const series = [
     ...(standing ? [standing.Driver] : []),
@@ -54,12 +62,18 @@ const DriverDetailPage = () => {
     name: name(driver),
     values: cumulativePoints(rounds, byDriver(driver.driverId)),
   }));
-  const photo = useDriverPhoto(standing?.Driver);
+  const { photo, isLoading: photoLoading } = useDriverPhoto(standing?.Driver);
+
+  const fromResults = (value: React.ReactNode) =>
+    results.isPending ? <TextSkeleton /> : results.data ? value : '-';
 
   return (
     <div className={sharedStyles.pageBackground}>
       <Container maxWidth="xl" sx={{ py: 4 }}>
-        <QueryState query={standings}>
+        <QueryState
+          query={standings}
+          skeleton={<DetailSkeleton variant="portrait" />}
+        >
           {standing ? (
             <>
               <DetailHero
@@ -68,6 +82,7 @@ const DriverDetailPage = () => {
                 image={
                   photo ? { src: photo, alt: name(standing.Driver) } : undefined
                 }
+                imageLoading={photoLoading}
                 kicker={
                   <>
                     {team && (
@@ -92,28 +107,28 @@ const DriverDetailPage = () => {
                   { label: 'Wins', value: standing.wins },
                   {
                     label: 'Podiums',
-                    value: results.data ? stats.podiums : '-',
+                    value: fromResults(stats.podiums),
                   },
                   {
                     label: 'Pole starts',
-                    value: results.data ? stats.poleStarts : '-',
+                    value: fromResults(stats.poleStarts),
                   },
                   {
                     label: 'Best finish',
-                    value: stats.best ? `P${stats.best}` : '-',
+                    value: fromResults(stats.best ? `P${stats.best}` : '-'),
                   },
                   {
                     label: 'Races',
-                    value: results.data ? entries.length : '-',
+                    value: fromResults(entries.length),
                   },
                   {
                     label: 'Not classified',
-                    value: results.data ? stats.notClassified : '-',
+                    value: fromResults(stats.notClassified),
                   },
                 ]}
               />
 
-              <QueryState query={results}>
+              <QueryState query={results} skeleton={<SeasonDetailSkeleton />}>
                 <div className={comparisons.length ? styles.split : undefined}>
                   <Panel title="Points progression">
                     <PointsChart rounds={rounds} series={series} />
@@ -127,6 +142,7 @@ const DriverDetailPage = () => {
                         driverName={standing.Driver.familyName}
                         slot={i + 1}
                         hasQualifying={qualifying !== undefined}
+                        qualifyingLoading={qualifyingLoading}
                         compact={comparisons.length > 1}
                       />
                     ))}

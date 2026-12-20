@@ -1,21 +1,30 @@
-import { Box, Button, CircularProgress, Typography } from '@mui/material';
+import { Box, Button, Typography } from '@mui/material';
+import { BlockSkeleton } from '../Skeleton/layouts';
+
+interface Query {
+  isPending: boolean;
+  error: Error | null;
+  refetch: () => unknown;
+}
 
 interface QueryStateProps {
-  query: { isLoading: boolean; error: Error | null; refetch: () => unknown };
+  /** A disabled query stays pending, so only pass ones that are due to run. */
+  query: Query | Query[];
+  /** Shaped like the content, to hold its place while loading. */
+  skeleton?: React.ReactNode;
   children: React.ReactNode;
 }
 
-/** Shows a spinner or a retryable error in place of content that isn't ready. */
-const QueryState = ({ query, children }: QueryStateProps) => {
-  if (query.isLoading) {
-    return (
-      <Box display="flex" justifyContent="center" py={8}>
-        <CircularProgress sx={{ color: 'var(--highlight)' }} />
-      </Box>
-    );
-  }
+/** Shows a skeleton or a retryable error in place of content that isn't ready. */
+const QueryState = ({
+  query,
+  skeleton = <BlockSkeleton />,
+  children,
+}: QueryStateProps) => {
+  const queries = [query].flat();
+  const failed = queries.find((q) => q.error);
 
-  if (query.error) {
+  if (failed) {
     return (
       <Box
         textAlign="center"
@@ -26,16 +35,24 @@ const QueryState = ({ query, children }: QueryStateProps) => {
         bgcolor="var(--surface)"
       >
         <Typography sx={{ color: '#fff', mb: 2 }}>
-          Unable to load F1 data. {query.error.message}
+          Unable to load F1 data. {failed.error?.message}
         </Typography>
         <Button
           variant="outlined"
           color="error"
-          onClick={() => query.refetch()}
+          onClick={() => queries.forEach((q) => q.error && q.refetch())}
         >
           Try again
         </Button>
       </Box>
+    );
+  }
+
+  if (queries.some((q) => q.isPending)) {
+    return (
+      <div role="status" aria-label="Loading" aria-busy="true">
+        {skeleton}
+      </div>
     );
   }
 

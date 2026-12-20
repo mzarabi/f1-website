@@ -45,11 +45,14 @@ export const useSeasonResults = (season: number | undefined) =>
     enabled: season !== undefined,
   });
 
-export const useSeasonQualifying = (season: number | undefined) =>
+export const useTeamQualifying = (
+  season: number | undefined,
+  constructorIds: string[]
+) =>
   useQuery({
-    queryKey: ['seasonQualifying', season],
-    queryFn: () => api.getSeasonQualifying(season!),
-    enabled: season !== undefined,
+    queryKey: ['teamQualifying', season, constructorIds],
+    queryFn: () => api.getTeamQualifying(season!, constructorIds),
+    enabled: season !== undefined && constructorIds.length > 0,
   });
 
 export const useSprintResult = (
