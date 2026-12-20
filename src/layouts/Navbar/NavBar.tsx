@@ -8,7 +8,7 @@ import {
   Typography,
 } from '@mui/material';
 import MenuIcon from '@mui/icons-material/Menu';
-import { useNavigate, useLocation } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import logo from '../../assets/logo.png';
 
 import styles from './NavBar.module.css';
@@ -29,29 +29,23 @@ const NAV_ITEMS: NavItem[] = [
 ];
 
 const NavBar: React.FC = () => {
-  const navigate = useNavigate();
   const location = useLocation();
   const [isDrawerOpen, setIsDrawerOpen] = useState<boolean>(false);
   const currentYear = new Date().getFullYear();
 
-  const activePath = location.pathname.startsWith('/race/')
-    ? '/schedule'
-    : location.pathname;
+  // Detail pages highlight their parent section.
+  const section = `/${location.pathname.split('/')[1]}`;
+  const activePath = section === '/race' ? '/schedule' : section;
 
   const handleDrawerToggle = (isOpen: boolean) => () => {
     setIsDrawerOpen(isOpen);
-  };
-
-  const navigateTo = (path: string) => {
-    navigate(path);
-    setIsDrawerOpen(false);
   };
 
   return (
     <AppBar position="sticky" className={styles.appBar}>
       <Container maxWidth="xl" className={styles.container}>
         <Toolbar disableGutters className={styles.toolbar}>
-          <Box className={styles.desktopLogo} onClick={() => navigateTo('/')}>
+          <Box component={Link} to="/" className={styles.desktopLogo}>
             <img src={logo} alt="F1 logo" className={styles.logoImage} />
           </Box>
 
@@ -70,21 +64,16 @@ const NavBar: React.FC = () => {
               isOpen={isDrawerOpen}
               onClose={handleDrawerToggle(false)}
               items={NAV_ITEMS}
-              onNavigate={navigateTo}
               activeItem={activePath}
             />
           </Box>
 
-          <Box className={styles.mobileLogo} onClick={() => navigateTo('/')}>
+          <Box component={Link} to="/" className={styles.mobileLogo}>
             <img src={logo} alt="F1 logo" className={styles.mobileLogoImage} />
           </Box>
 
           <Box className={styles.desktopNavContainer}>
-            <DesktopNavItems
-              items={NAV_ITEMS}
-              onNavigate={navigateTo}
-              activeItem={activePath}
-            />
+            <DesktopNavItems items={NAV_ITEMS} activeItem={activePath} />
             <Typography className={styles.seasonBadge}>
               {currentYear}
             </Typography>

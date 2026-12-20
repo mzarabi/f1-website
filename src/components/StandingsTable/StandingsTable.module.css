@@ -1,0 +1,209 @@
+.container {
+  width: 100%;
+  overflow-x: auto;
+  padding: 0 0.25rem;
+  -webkit-overflow-scrolling: touch;
+}
+
+.table {
+  width: 100%;
+  margin: 0 auto;
+  border-collapse: separate;
+  border-spacing: 0;
+  border-radius: 24px;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: linear-gradient(
+    145deg,
+    rgba(16, 20, 28, 0.94),
+    rgba(10, 12, 20, 0.92)
+  );
+}
+
+.table th,
+.table td {
+  padding: 0.9rem 1rem;
+  text-align: left;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.table th {
+  color: rgba(255, 255, 255, 0.68);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.11em;
+  font-size: 0.76rem;
+  white-space: nowrap;
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.07),
+    rgba(255, 255, 255, 0.03)
+  );
+}
+
+.table td {
+  color: #ffffff;
+  font-weight: 600;
+}
+
+.table .center {
+  text-align: center;
+}
+
+.table .right {
+  text-align: right;
+}
+
+.table tbody tr {
+  transition: background-color 0.2s ease;
+}
+
+.table tbody tr:hover {
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.positionCell {
+  width: 74px;
+  text-align: center !important;
+}
+
+.positionPill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 999px;
+  font-size: 0.9rem;
+  font-weight: 800;
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+.teamName {
+  display: inline-flex;
+  align-items: center;
+  border-left: 4px solid;
+  padding-left: 0.65rem;
+}
+
+.nationalityCell {
+  color: rgba(255, 255, 255, 0.78) !important;
+}
+
+.metaPill,
+.winsPill,
+.gapPill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 54px;
+  border-radius: 999px;
+  padding: 0.15rem 0.52rem;
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.metaPill {
+  color: rgba(255, 255, 255, 0.86);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.winsPill {
+  color: #ffe9d8;
+  border: 1px solid rgba(255, 148, 81, 0.28);
+  background: rgba(255, 107, 23, 0.16);
+}
+
+.gapPill {
+  color: rgba(255, 255, 255, 0.86);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.gapLeader {
+  color: #fff3f1;
+  border-color: rgba(255, 101, 88, 0.32);
+  background: rgba(255, 42, 18, 0.2);
+}
+
+.pointsPill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 66px;
+  border-radius: 999px;
+  padding: 0.2rem 0.65rem;
+  font-weight: 700;
+  color: #ffffff;
+  background: rgba(255, 24, 1, 0.16);
+  border: 1px solid rgba(255, 101, 88, 0.22);
+}
+
+.topOne .positionPill {
+  background: linear-gradient(120deg, #f5c85a, #de9d1b);
+  color: #1a1a1a;
+  border: none;
+}
+
+.topTwo .positionPill {
+  background: linear-gradient(120deg, #d6dde8, #9ea7b7);
+  color: #1a1a1a;
+  border: none;
+}
+
+.topThree .positionPill {
+  background: linear-gradient(120deg, #daa176, #b26d3f);
+  color: #1a1a1a;
+  border: none;
+}
+
+@media (max-width: 600px) {
+  .table {
+    border-radius: 18px;
+  }
+
+  .table th,
+  .table td {
+    padding: 0.72rem 0.55rem;
+    font-size: 0.88rem;
+  }
+
+  .table th {
+    font-size: 0.68rem;
+  }
+
+  .positionCell {
+    width: 50px;
+  }
+
+  .positionPill {
+    width: 28px;
+    height: 28px;
+    font-size: 0.78rem;
+  }
+
+  .teamName {
+    padding-left: 0.45rem;
+  }
+
+  .pointsPill {
+    min-width: 54px;
+    padding: 0.18rem 0.45rem;
+    font-size: 0.8rem;
+  }
+
+  .metaPill,
+  .winsPill,
+  .gapPill {
+    min-width: 44px;
+    padding: 0.12rem 0.35rem;
+    font-size: 0.7rem;
+  }
+}

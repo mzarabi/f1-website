@@ -6,6 +6,7 @@ A modern Formula 1 website built with React, TypeScript, and Material-UI that pr
 
 - 🏎️ Driver profiles and statistics
 - 📊 Live driver and constructor standings
+- 📈 Driver and team pages with points progression and teammate comparison
 - 🎨 Modern, responsive UI with Material-UI components
 - 🖼️ High-quality driver images
 - ⚡ Fast performance with Vite
@@ -24,7 +25,7 @@ A modern Formula 1 website built with React, TypeScript, and Material-UI that pr
 
 ### Prerequisites
 
-- Node.js (v18 or higher)
+- Node.js (v22 or higher)
 - pnpm (v8 or higher)
 
 ### Installation
@@ -53,13 +54,21 @@ The app will be available at `http://localhost:5173`
 pnpm build
 ```
 
+### Checks
+
+```bash
+pnpm typecheck
+pnpm lint
+pnpm test
+```
+
 ## Deployment
 
 This project is configured for deployment on Cloudflare Pages. The build settings are:
 
 - Build command: `pnpm build`
 - Build output directory: `dist`
-- Node.js version: 18
+- Node.js version: 22
 
 ## Project Structure
 
@@ -69,11 +78,12 @@ f1-website/
 │   └── assets/
 │       └── drivers/    # Driver images
 ├── src/
+│   ├── api/          # Data fetching from the Jolpica (Ergast) API
 │   ├── assets/        # Static assets
 │   ├── components/    # React components
 │   ├── hooks/        # Custom React hooks
 │   ├── pages/        # Page components
-│   ├── services/     # API services
+│   ├── data/         # Team colours and image paths
 │   ├── types/        # TypeScript types
 │   └── utils/        # Utility functions
 └── package.json

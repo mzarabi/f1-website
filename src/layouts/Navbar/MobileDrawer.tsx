@@ -1,4 +1,5 @@
 import React from 'react';
+import { Link } from 'react-router-dom';
 import {
   Drawer,
   List,
@@ -19,7 +20,6 @@ interface MobileDrawerProps {
   isOpen: boolean;
   onClose: () => void;
   items: NavItem[];
-  onNavigate: (path: string) => void;
   activeItem: string;
 }
 
@@ -27,14 +27,8 @@ const MobileDrawer: React.FC<MobileDrawerProps> = ({
   isOpen,
   onClose,
   items,
-  onNavigate,
   activeItem,
 }) => {
-  const handleNavigation = (path: string) => {
-    onNavigate(path);
-    onClose();
-  };
-
   return (
     <Drawer
       anchor="left"
@@ -51,8 +45,12 @@ const MobileDrawer: React.FC<MobileDrawerProps> = ({
         {items.map((item) => (
           <ListItem key={item.path} disablePadding>
             <ListItemButton
-              onClick={() => handleNavigation(item.path)}
-              className={activeItem === item.path ? styles.activeDrawerItem : ''}
+              component={Link}
+              to={item.path}
+              onClick={onClose}
+              className={
+                activeItem === item.path ? styles.activeDrawerItem : ''
+              }
             >
               <ListItemText primary={item.label} />
             </ListItemButton>

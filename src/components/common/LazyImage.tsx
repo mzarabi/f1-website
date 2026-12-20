@@ -16,7 +16,7 @@ const LazyImage: React.FC<LazyImageProps> = ({
   width,
   height,
   className,
-  style
+  style,
 }) => {
   const [isLoading, setIsLoading] = useState(true);
   const [hasError, setHasError] = useState(false);
@@ -38,14 +38,14 @@ const LazyImage: React.FC<LazyImageProps> = ({
           width={width}
           height={height}
           animation="wave"
-          style={{ 
-            ...style, 
+          style={{
+            ...style,
             borderRadius: '8px',
             position: 'absolute',
             top: 0,
             left: 0,
             right: 0,
-            bottom: 0
+            bottom: 0,
           }}
         />
       )}
@@ -59,7 +59,7 @@ const LazyImage: React.FC<LazyImageProps> = ({
           width: width,
           height: height,
           objectFit: 'cover',
-          opacity: hasError ? 0.5 : 1
+          opacity: hasError ? 0.5 : 1,
         }}
         onLoad={handleLoad}
         onError={handleError}
@@ -68,4 +68,4 @@ const LazyImage: React.FC<LazyImageProps> = ({
   );
 };
 
-export default LazyImage; 
+export default LazyImage;

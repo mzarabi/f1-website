@@ -16,13 +16,18 @@
 }
 
 .raceDetailCard {
-  background: linear-gradient(145deg, rgba(25, 25, 25, 0.95), rgba(20, 20, 20, 0.95)) !important;
+  background: linear-gradient(
+    145deg,
+    rgba(25, 25, 25, 0.95),
+    rgba(20, 20, 20, 0.95)
+  ) !important;
   color: #ffffff !important;
   padding: 2rem;
   border-radius: 16px;
-  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4),
-              0 12px 20px rgba(180, 6, 0, 0.15),
-              inset 0 0 0 1px rgba(255, 255, 255, 0.1);
+  box-shadow:
+    0 8px 32px rgba(0, 0, 0, 0.4),
+    0 12px 20px rgba(180, 6, 0, 0.15),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.1);
   backdrop-filter: blur(10px);
 }
 
@@ -31,10 +36,15 @@
 }
 
 .raceNext {
-  background: linear-gradient(145deg, rgba(35, 35, 35, 0.98), rgba(25, 25, 25, 0.98)) !important;
-  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4),
-              0 12px 28px rgba(255, 0, 0, 0.2),
-              inset 0 0 0 2px rgba(255, 0, 0, 0.2);
+  background: linear-gradient(
+    145deg,
+    rgba(35, 35, 35, 0.98),
+    rgba(25, 25, 25, 0.98)
+  ) !important;
+  box-shadow:
+    0 8px 32px rgba(0, 0, 0, 0.4),
+    0 12px 28px rgba(255, 0, 0, 0.2),
+    inset 0 0 0 2px rgba(255, 0, 0, 0.2);
 }
 
 .raceFuture {
@@ -85,7 +95,11 @@
 }
 
 .sessionCard {
-  background: linear-gradient(145deg, rgba(35, 35, 35, 0.8), rgba(25, 25, 25, 0.8)) !important;
+  background: linear-gradient(
+    145deg,
+    rgba(35, 35, 35, 0.8),
+    rgba(25, 25, 25, 0.8)
+  ) !important;
   padding: 0.5rem;
   border-radius: 12px;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
@@ -107,7 +121,11 @@
 }
 
 .raceSession {
-  background: linear-gradient(145deg, rgba(40, 40, 40, 0.9), rgba(30, 30, 30, 0.9)) !important;
+  background: linear-gradient(
+    145deg,
+    rgba(40, 40, 40, 0.9),
+    rgba(30, 30, 30, 0.9)
+  ) !important;
   box-shadow: 0 4px 12px rgba(255, 0, 0, 0.15);
   border: 1px solid rgba(255, 24, 1, 0.2);
 }
@@ -143,24 +161,24 @@
   .raceDetailCard {
     padding: 1.5rem;
   }
-  
+
   .raceName {
     font-size: 2.5rem !important;
   }
-  
+
   .circuitName {
     font-size: 1.5rem !important;
   }
-  
+
   .location {
     font-size: 1.1rem !important;
   }
-  
+
   .sectionTitle {
     font-size: 1.7rem !important;
     margin-bottom: 1.5rem !important;
   }
-  
+
   .circuitMapContainer {
     min-height: 300px;
   }
@@ -170,31 +188,31 @@
   .raceDetailCard {
     padding: 1.25rem;
   }
-  
+
   .raceName {
     font-size: 2rem !important;
   }
-  
+
   .circuitName {
     font-size: 1.3rem !important;
   }
-  
+
   .sectionTitle {
     font-size: 1.5rem !important;
     margin-bottom: 1.25rem !important;
     margin-top: 1rem !important;
   }
-  
+
   .sessionsListContainer {
     margin-bottom: 2rem;
   }
-  
+
   .circuitMapContainer {
     min-height: 220px;
     padding: 1rem;
     margin-top: 1.5rem;
   }
-  
+
   .circuitMap {
     max-height: 250px;
   }

@@ -3,17 +3,20 @@ import LazyImage from '../common/LazyImage';
 import { Skeleton, Grid } from '@mui/material';
 import styles from './DriverGrid.module.css';
 import driverPhotos from '../../data/driverPhotos';
-import { useDrivers } from '../../hooks/useDrivers';
+import { Link } from 'react-router-dom';
+import { useDrivers } from '../../hooks/queries';
+import { getAge } from '../../utils/date';
 
 const DriverGrid: React.FC = () => {
-  const { data: drivers, isLoading, error } = useDrivers();
+  const { data, isLoading, error } = useDrivers();
+  const drivers = data?.items;
 
   const getDriverImage = (driverId: string) => {
     return driverPhotos[driverId] || '';
   };
 
   const getDriverTag = (
-    code: string,
+    code: string | undefined,
     givenName: string,
     familyName: string
   ) => {
@@ -22,10 +25,6 @@ const DriverGrid: React.FC = () => {
     }
 
     return `${givenName[0] || ''}${familyName[0] || ''}`.toUpperCase();
-  };
-
-  const getDriverAge = (dateOfBirth: string) => {
-    return new Date().getFullYear() - new Date(dateOfBirth).getFullYear();
   };
 
   if (isLoading) {
@@ -66,7 +65,10 @@ const DriverGrid: React.FC = () => {
       <Grid container spacing={3}>
         {drivers.map((driver) => (
           <Grid item xs={12} sm={6} md={4} lg={3} key={driver.driverId}>
-            <div className={styles.driverCard}>
+            <Link
+              to={`/drivers/${driver.driverId}`}
+              className={styles.driverCard}
+            >
               <div className={styles.driverMedia}>
                 {getDriverImage(driver.driverId) ? (
                   <LazyImage
@@ -94,7 +96,7 @@ const DriverGrid: React.FC = () => {
                   )}
                 </span>
                 <span className={styles.driverAge}>
-                  Age {getDriverAge(driver.dateOfBirth)}
+                  Age {getAge(driver.dateOfBirth)}
                 </span>
               </div>
 
@@ -108,7 +110,7 @@ const DriverGrid: React.FC = () => {
                   <div className={styles.nationality}>{driver.nationality}</div>
                 </div>
               </div>
-            </div>
+            </Link>
           </Grid>
         ))}
       </Grid>

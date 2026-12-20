@@ -1,0 +1,99 @@
+.chart {
+  margin: 0;
+  color: rgba(255, 255, 255, 0.86);
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 1.1rem;
+  margin: 0 0 0.75rem;
+  padding: 0;
+  list-style: none;
+  font-size: 0.85rem;
+}
+
+.legend li,
+.tooltip div {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.legend span,
+.tooltip span {
+  width: 10px;
+  height: 10px;
+  border-radius: 999px;
+}
+
+.plot {
+  position: relative;
+}
+
+.plot svg {
+  display: block;
+  width: 100%;
+  touch-action: pan-y;
+}
+
+.plot text {
+  fill: rgba(255, 255, 255, 0.6);
+  font-size: 12px;
+}
+
+.plot .endLabel {
+  fill: #ffffff;
+}
+
+.grid {
+  stroke: rgba(255, 255, 255, 0.09);
+}
+
+.crosshair {
+  stroke: rgba(255, 255, 255, 0.35);
+}
+
+.marker {
+  stroke: #10141c;
+  stroke-width: 2;
+}
+
+.tooltip {
+  position: absolute;
+  top: 0;
+  min-width: 170px;
+  padding: 0.6rem 0.75rem;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: #1a1f2b;
+  font-size: 0.8rem;
+  pointer-events: none;
+  white-space: nowrap;
+}
+
+.tooltip b {
+  margin-left: auto;
+  padding-left: 0.75rem;
+}
+
+.table {
+  margin-top: 0.5rem;
+  font-size: 0.82rem;
+}
+
+.table summary {
+  cursor: pointer;
+  color: rgba(255, 255, 255, 0.68);
+}
+
+.table div {
+  overflow-x: auto;
+}
+
+.table th,
+.table td {
+  padding: 0.25rem 0.75rem 0.25rem 0;
+  text-align: left;
+  font-weight: 500;
+}

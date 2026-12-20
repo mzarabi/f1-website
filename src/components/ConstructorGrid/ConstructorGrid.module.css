@@ -209,3 +209,9 @@
     font-size: 0.62rem;
   }
 }
+
+a.constructorCard {
+  display: block;
+  color: inherit;
+  text-decoration: none;
+}

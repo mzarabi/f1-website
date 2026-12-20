@@ -1,4 +1,5 @@
 import React from 'react';
+import { Link } from 'react-router-dom';
 import { IconButton, Typography } from '@mui/material';
 import styles from './NavItems.module.css';
 
@@ -9,13 +10,11 @@ interface NavItem {
 
 interface DesktopNavItemsProps {
   items: NavItem[];
-  onNavigate: (path: string) => void;
   activeItem: string;
 }
 
 const DesktopNavItems: React.FC<DesktopNavItemsProps> = ({
   items,
-  onNavigate,
   activeItem,
 }) => {
   return (
@@ -23,7 +22,8 @@ const DesktopNavItems: React.FC<DesktopNavItemsProps> = ({
       {items.map((item) => (
         <IconButton
           key={item.path}
-          onClick={() => onNavigate(item.path)}
+          component={Link}
+          to={item.path}
           disableRipple={true}
           className={styles.navIconButton}
         >
