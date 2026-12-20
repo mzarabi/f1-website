@@ -43,11 +43,3 @@ export const formatCountdown = (session: Session, now = new Date()) => {
   if (days === 1) return 'In 1 day';
   return `In ${days} days`;
 };
-
-export const getAge = (dateOfBirth: string, now = new Date()) => {
-  const [year, month, day] = dateOfBirth.split('-').map(Number);
-  const hadBirthday =
-    now.getMonth() + 1 > month ||
-    (now.getMonth() + 1 === month && now.getDate() >= day);
-  return now.getFullYear() - year - (hadBirthday ? 0 : 1);
-};

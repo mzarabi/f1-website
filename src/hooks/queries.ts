@@ -45,22 +45,6 @@ export const useWinners = (season: number | undefined) =>
     enabled: season !== undefined,
   });
 
-/**
- * Drivers who have raced this season. The API's driver list also includes
- * practice-only and test drivers, so this is derived from the standings.
- */
-export const useDrivers = () =>
-  useQuery({
-    queryKey: ['driverStandings', 'latest'],
-    queryFn: () => api.getDriverStandings(),
-    select: ({ season, items }) => ({
-      season,
-      items: items
-        .map((standing) => standing.Driver)
-        .sort((a, b) => a.familyName.localeCompare(b.familyName)),
-    }),
-  });
-
 export const useSeasonResults = (season: number | undefined) =>
   useQuery({
     queryKey: ['seasonResults', season],

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Race } from '../types/f1';
-import { formatCountdown, getAge, toDate } from './date';
+import { formatCountdown, toDate } from './date';
 import { getRaceStatus, getSessions } from './race';
 
 const race = (round: string, date: string): Race => ({
@@ -22,11 +22,6 @@ describe('dates', () => {
   it('parses a session without a time', () => {
     expect(Number.isNaN(toDate({ date: '2026-03-08' }).getTime())).toBe(false);
     expect(toDate({ date: '2026-03-08' }).getDate()).toBe(8);
-  });
-
-  it('counts age from the birthday, not the calendar year', () => {
-    expect(getAge('2000-06-11', now)).toBe(25);
-    expect(getAge('2000-06-10', now)).toBe(26);
   });
 
   it('formats a countdown', () => {
