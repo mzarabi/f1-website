@@ -17,7 +17,7 @@ If the current year has no data yet, the site shows the previous season.
 
 ## Getting started
 
-You need [Bun](https://bun.sh) 1.4 and Node.js 22 (see `.node-version`), which Vite and Vitest run on.
+You need [Bun](https://bun.sh) 1.4 and Node.js 26 (see `.node-version`), which Vite and Vitest run on. With [mise](https://mise.jdx.dev), `mise install` sets up the right Node version from `mise.toml`.
 
 ```bash
 git clone https://github.com/mzarabi/f1-website.git
@@ -95,7 +95,7 @@ Cloudflare Pages builds and deploys from `main`:
 
 - Build command: `bun run build`
 - Output directory: `dist`
-- Node.js version: 22
+- Node.js version: 26
 - `BUN_VERSION`: 1.4.5
 
 ## Disclaimer
