@@ -5,7 +5,6 @@ import QueryState from '../../components/QueryState/QueryState';
 import SeasonRecap from '../../components/SeasonRecap/SeasonRecap';
 import { Panel } from '../../components/StatGrid/StatGrid';
 import layout from '../../components/StatGrid/StatGrid.module.css';
-import driverPhotos from '../../data/driverPhotos';
 import { getTeam } from '../../data/teams';
 import {
   useConstructorStandings,
@@ -13,6 +12,7 @@ import {
   useLatestRace,
   useSchedule,
 } from '../../hooks/queries';
+import { useDriverPhoto } from '../../hooks/useDriverPhoto';
 import type { Race } from '../../types/f1';
 import {
   formatCountdown,
@@ -71,6 +71,7 @@ const HomePage = () => {
   const driver = drivers.data?.items[0];
   const constructor = constructors.data?.items[0];
   const latestRace = latest.data?.items[0];
+  const photo = useDriverPhoto(driver?.Driver);
   const team = driver?.Constructors[0];
   const winningTeam = constructor?.Constructor;
 
@@ -95,7 +96,7 @@ const HomePage = () => {
                 meta={`${team?.name} · ${driver.wins} wins`}
                 points={driver.points}
                 color={getTeam(team?.constructorId).color}
-                image={driverPhotos[driver.Driver.driverId]}
+                image={photo}
               />
             )}
             {constructor && winningTeam && (

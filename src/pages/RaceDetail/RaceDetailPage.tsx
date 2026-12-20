@@ -4,6 +4,8 @@ import { Container, Typography } from '@mui/material';
 import QueryState from '../../components/QueryState/QueryState';
 import StatGrid, { Panel } from '../../components/StatGrid/StatGrid';
 import tables from '../../components/StatGrid/StatGrid.module.css';
+import TyreStrategy from '../../components/TyreStrategy/TyreStrategy';
+import { OPENF1_FIRST_SEASON } from '../../api/openf1';
 import { getTeam } from '../../data/teams';
 import {
   usePole,
@@ -83,6 +85,9 @@ const RaceDetailPage = () => {
     (!!race?.Qualifying && toDate(race.Qualifying) < new Date());
   const pole = usePole(schedule.data?.season, round, qualified);
 
+  const shownResults = showSprint ? sprint.data : results;
+  const shownSession = showSprint ? race?.Sprint : race;
+
   const highlights = [
     { label: 'Race winner', driver: results?.[0]?.Driver },
     { label: 'Sprint winner', driver: sprint.data?.[0]?.Driver },
@@ -153,10 +158,8 @@ const RaceDetailPage = () => {
                       </div>
                     )}
                     <QueryState query={showSprint ? sprint : result}>
-                      {(showSprint ? sprint.data : results)?.length ? (
-                        <ResultsTable
-                          results={(showSprint ? sprint.data : results)!}
-                        />
+                      {shownResults?.length ? (
+                        <ResultsTable results={shownResults} />
                       ) : (
                         <p>Results haven’t been published yet.</p>
                       )}
@@ -178,6 +181,21 @@ const RaceDetailPage = () => {
                   </Panel>
                 </div>
               </div>
+
+              {Number(race.season) >= OPENF1_FIRST_SEASON &&
+                shownSession &&
+                !!shownResults?.length && (
+                  <Panel
+                    title={`Tyre strategy${showSprint ? ' · Sprint' : ''}`}
+                  >
+                    <TyreStrategy
+                      season={Number(race.season)}
+                      type={showSprint ? 'Sprint' : 'Race'}
+                      start={toDate(shownSession)}
+                      results={shownResults}
+                    />
+                  </Panel>
+                )}
             </>
           ) : (
             <Typography variant="h5" sx={{ color: '#fff' }}>

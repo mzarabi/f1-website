@@ -6,7 +6,7 @@ import QueryState from '../../components/QueryState/QueryState';
 import { Panel } from '../../components/StatGrid/StatGrid';
 import Versus from '../../components/Versus/Versus';
 import styles from '../../components/StatGrid/StatGrid.module.css';
-import driverPhotos from '../../data/driverPhotos';
+import { useDriverPhoto } from '../../hooks/useDriverPhoto';
 import { getTeam } from '../../data/teams';
 import {
   useDriverStandings,
@@ -54,7 +54,7 @@ const DriverDetailPage = () => {
     name: name(driver),
     values: cumulativePoints(rounds, byDriver(driver.driverId)),
   }));
-  const photo = driverPhotos[driverId];
+  const photo = useDriverPhoto(standing?.Driver);
 
   return (
     <div className={sharedStyles.pageBackground}>

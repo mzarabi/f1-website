@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
-import driverPhotos from '../../data/driverPhotos';
 import { getTeam } from '../../data/teams';
+import { useDriverPhoto } from '../../hooks/useDriverPhoto';
 import type { DriverStanding } from '../../types/f1';
 import { hexToRgb } from '../../utils/color';
 import LazyImage from '../common/LazyImage';
@@ -15,7 +15,7 @@ const DriverCard = ({
 }) => {
   const { Driver: driver, points } = standing;
   const team = standing.Constructors[0];
-  const photo = driverPhotos[driver.driverId];
+  const photo = useDriverPhoto(driver);
   const color = getTeam(team?.constructorId).color ?? '#5d5d5d';
 
   return (

@@ -54,6 +54,8 @@ export interface ConstructorStanding {
 }
 
 export interface Result {
+  /** Car number in this race. */
+  number?: string;
   position: string;
   status: string;
   points: string;
