@@ -100,9 +100,3 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
-
-.row {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-  gap: 0 1.5rem;
-}

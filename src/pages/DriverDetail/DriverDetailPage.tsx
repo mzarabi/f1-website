@@ -114,21 +114,12 @@ const DriverDetailPage = () => {
               />
 
               <QueryState query={results}>
-                {/* One teammate sits beside the chart; several get a row below it. */}
-                <div
-                  className={
-                    comparisons.length === 1 ? styles.split : undefined
-                  }
-                >
+                <div className={comparisons.length ? styles.split : undefined}>
                   <Panel title="Points progression">
                     <PointsChart rounds={rounds} series={series} />
                   </Panel>
 
-                  <div
-                    className={
-                      comparisons.length === 1 ? styles.side : styles.row
-                    }
-                  >
+                  <div className={styles.side}>
                     {comparisons.map((c, i) => (
                       <Versus
                         key={c.teammate.driverId}
@@ -136,6 +127,7 @@ const DriverDetailPage = () => {
                         driverName={standing.Driver.familyName}
                         slot={i + 1}
                         hasQualifying={qualifying !== undefined}
+                        compact={comparisons.length > 1}
                       />
                     ))}
                   </div>

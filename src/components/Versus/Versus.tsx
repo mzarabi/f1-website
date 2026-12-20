@@ -11,6 +11,8 @@ interface VersusProps {
   slot: number;
   /** False while qualifying is loading, or if it failed to. */
   hasQualifying: boolean;
+  /** Tighter spacing, so that stacked comparisons fit beside the chart. */
+  compact: boolean;
 }
 
 const Versus = ({
@@ -18,6 +20,7 @@ const Versus = ({
   driverName,
   slot,
   hasQualifying,
+  compact,
 }: VersusProps) => {
   const { teammate } = comparison;
   const colors = [SERIES_COLORS[0], SERIES_COLORS[slot] ?? '#8a8f99'];
@@ -29,7 +32,7 @@ const Versus = ({
 
   return (
     <section
-      className={styles.versus}
+      className={`${styles.versus} ${compact ? styles.compact : ''}`}
       aria-label={`${driverName} vs ${teammate.familyName}`}
     >
       <div className={styles.names}>
