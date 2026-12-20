@@ -1,219 +1,107 @@
-.loadingText {
+.back {
+  display: inline-block;
+  margin-bottom: 1rem;
+  color: rgba(255, 255, 255, 0.75);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.back:hover {
   color: #ffffff;
 }
 
-.backButton {
-  color: #ffffff !important;
-  margin-bottom: 2rem !important;
-  border: 1px solid rgba(255, 255, 255, 0.2) !important;
-  padding: 0.5rem 1.25rem !important;
-  transition: all 0.2s ease !important;
-}
-
-.backButton:hover {
-  background-color: rgba(255, 255, 255, 0.1) !important;
-  border-color: rgba(255, 255, 255, 0.3) !important;
-}
-
-.raceDetailCard {
-  background: linear-gradient(
-    145deg,
-    rgba(25, 25, 25, 0.95),
-    rgba(20, 20, 20, 0.95)
-  ) !important;
-  color: #ffffff !important;
-  padding: 2rem;
-  border-radius: 16px;
-  box-shadow:
-    0 8px 32px rgba(0, 0, 0, 0.4),
-    0 12px 20px rgba(180, 6, 0, 0.15),
-    inset 0 0 0 1px rgba(255, 255, 255, 0.1);
-  backdrop-filter: blur(10px);
-}
-
-.racePast {
-  opacity: 0.8;
-}
-
-.raceNext {
-  background: linear-gradient(
-    145deg,
-    rgba(35, 35, 35, 0.98),
-    rgba(25, 25, 25, 0.98)
-  ) !important;
-  box-shadow:
-    0 8px 32px rgba(0, 0, 0, 0.4),
-    0 12px 28px rgba(255, 0, 0, 0.2),
-    inset 0 0 0 2px rgba(255, 0, 0, 0.2);
-}
-
-.raceFuture {
-  opacity: 0.95;
-}
-
-.raceHeader {
-  text-align: center;
-  margin-bottom: 3rem;
-  padding-bottom: 2rem;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
-}
-
-.raceName {
-  font-size: 3rem !important;
-  font-weight: 700 !important;
-  color: #ff1801 !important;
-  margin-bottom: 1rem !important;
-  text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
-}
-
-.circuitName {
-  font-size: 1.8rem !important;
-  font-weight: 600 !important;
-  color: #ffffff !important;
-  margin-bottom: 0.5rem !important;
-}
-
-.location {
-  color: rgba(255, 255, 255, 0.7) !important;
-  font-size: 1.2rem !important;
-}
-
-.sectionTitle {
-  font-size: 2rem !important;
-  font-weight: 600 !important;
-  color: #ffffff;
-  margin-bottom: 2rem !important;
-  text-shadow: 1px 1px 3px rgba(0, 0, 0, 0.3);
-}
-
-.sessionsListContainer {
-  display: flex;
-  flex-direction: column;
-  gap: 0.5rem;
-  max-height: 100%;
-  overflow-y: auto;
-}
-
-.sessionCard {
-  background: linear-gradient(
-    145deg,
-    rgba(35, 35, 35, 0.8),
-    rgba(25, 25, 25, 0.8)
-  ) !important;
-  padding: 0.5rem;
-  border-radius: 12px;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
-  transition: transform 0.2s ease;
-  border: 1px solid rgba(255, 255, 255, 0.05);
-  display: flex;
-  flex-direction: column;
-  margin-bottom: 0;
-}
-
-.sessionTitle {
-  color: #ff1801 !important;
-  font-weight: 600 !important;
-}
-
-.sessionDate {
-  color: #ffffff;
-  font-weight: 400;
-}
-
-.raceSession {
-  background: linear-gradient(
-    145deg,
-    rgba(40, 40, 40, 0.9),
-    rgba(30, 30, 30, 0.9)
-  ) !important;
-  box-shadow: 0 4px 12px rgba(255, 0, 0, 0.15);
-  border: 1px solid rgba(255, 24, 1, 0.2);
-}
-
-.circuitMapContainer {
-  display: flex;
-  justify-content: center;
+.hero {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
   align-items: center;
+  gap: 1.5rem;
   margin-bottom: 1.5rem;
-  background: rgba(20, 20, 20, 0.5);
-  padding: 1.5rem;
-  border-radius: 12px;
+  padding: 2rem;
+  border-radius: 24px;
   border: 1px solid rgba(255, 255, 255, 0.1);
-  min-height: 340px;
+  background: radial-gradient(
+      circle at top right,
+      rgba(255, 24, 1, 0.18),
+      transparent 55%
+    )
+    #10141c;
+  background-origin: border-box;
+  color: #ffffff;
 }
 
-.circuitMap {
-  max-width: 100%;
-  height: auto;
-  max-height: 350px;
+.hero p {
+  margin: 0;
+}
+
+.hero h1 {
+  margin: 0.25rem 0;
+  font-size: clamp(2rem, 4.5vw, 3.25rem);
+  line-height: 1.05;
+}
+
+.kicker {
+  color: #ff6a5a;
+  font-weight: 700;
+}
+
+.hero .circuit {
+  margin-bottom: 1.5rem;
+  color: rgba(255, 255, 255, 0.72);
+}
+
+.hero .countdown {
+  font-size: 1.5rem;
+  font-weight: 800;
+}
+
+/* The maps are drawn for a light page: flip lightness, keep the hues. */
+.map {
+  width: 100%;
+  max-height: 280px;
   object-fit: contain;
-  border-radius: 8px;
-  border: 1px solid rgba(255, 255, 255, 0.15);
-  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.3);
-  background-color: #ffffff;
+  filter: invert(1) hue-rotate(180deg);
 }
 
-.raceContentContainer {
-  margin-top: 1rem;
+.team {
+  padding-left: 0.5rem;
+  border-left: 4px solid #5d5d5d;
+  white-space: nowrap;
 }
 
-@media (max-width: 960px) {
-  .raceDetailCard {
-    padding: 1.5rem;
-  }
-
-  .raceName {
-    font-size: 2.5rem !important;
-  }
-
-  .circuitName {
-    font-size: 1.5rem !important;
-  }
-
-  .location {
-    font-size: 1.1rem !important;
-  }
-
-  .sectionTitle {
-    font-size: 1.7rem !important;
-    margin-bottom: 1.5rem !important;
-  }
-
-  .circuitMapContainer {
-    min-height: 300px;
-  }
+.sessions {
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
 
-@media (max-width: 600px) {
-  .raceDetailCard {
+.sessions li {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.25rem 1rem;
+  padding: 0.7rem 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.sessions li:last-child {
+  border-bottom: 0;
+}
+
+.sessions span {
+  color: rgba(255, 255, 255, 0.72);
+}
+
+@media (max-width: 900px) {
+  .hero {
+    grid-template-columns: minmax(0, 1fr);
     padding: 1.25rem;
   }
 
-  .raceName {
-    font-size: 2rem !important;
-  }
-
-  .circuitName {
-    font-size: 1.3rem !important;
-  }
-
-  .sectionTitle {
-    font-size: 1.5rem !important;
-    margin-bottom: 1.25rem !important;
-    margin-top: 1rem !important;
-  }
-
-  .sessionsListContainer {
-    margin-bottom: 2rem;
-  }
-
-  .circuitMapContainer {
-    min-height: 220px;
-    padding: 1rem;
-    margin-top: 1.5rem;
-  }
-
-  .circuitMap {
-    max-height: 250px;
+  /* Team and grid give way, so the times fit on a phone. */
+  .results th:nth-child(3),
+  .results td:nth-child(3),
+  .results th:nth-child(4),
+  .results td:nth-child(4) {
+    display: none;
   }
 }

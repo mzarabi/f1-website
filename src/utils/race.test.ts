@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { Race } from '../types/f1';
-import { formatCountdown, toDate } from './date';
-import { getRaceStatus, getSessions } from './race';
+import { formatCountdown, formatDateRange, toDate } from './date';
+import { formatResultTime, getRaceStatus, getSessions } from './race';
 
 const race = (round: string, date: string): Race => ({
   season: '2026',
@@ -24,6 +24,16 @@ describe('dates', () => {
     expect(toDate({ date: '2026-03-08' }).getDate()).toBe(8);
   });
 
+  it('formats a weekend, within and across months', () => {
+    const on = (date: string) => ({ date });
+    expect(formatDateRange(on('2026-03-06'), on('2026-03-08'))).toBe(
+      'Mar 6 – 8'
+    );
+    expect(formatDateRange(on('2026-07-31'), on('2026-08-02'))).toBe(
+      'Jul 31 – Aug 2'
+    );
+  });
+
   it('formats a countdown', () => {
     expect(
       formatCountdown({ date: '2026-06-12', time: '12:00:00Z' }, now)
@@ -37,6 +47,13 @@ describe('races', () => {
     race('2', '2026-06-14'),
     race('3', '2026-06-21'),
   ];
+
+  it('shows lapped cars as lapped, not their misleading time', () => {
+    const Time = { time: '+11.673' };
+    expect(formatResultTime({ status: 'Lapped', Time })).toBe('Lapped');
+    expect(formatResultTime({ status: 'Finished', Time })).toBe('+11.673');
+    expect(formatResultTime({ status: 'Retired' })).toBe('Retired');
+  });
 
   it('classifies past, next and future rounds', () => {
     expect(races.map((r) => getRaceStatus(r, races, now))).toEqual([

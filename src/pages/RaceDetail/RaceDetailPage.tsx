@@ -1,19 +1,62 @@
 import { useParams, Link } from 'react-router-dom';
-import { Container, Typography, Box, Paper, Grid, Button } from '@mui/material';
-import ArrowBackIcon from '@mui/icons-material/ArrowBack';
+import { Container, Typography } from '@mui/material';
 import QueryState from '../../components/QueryState/QueryState';
-import ResultsList from '../../components/ResultsList/ResultsList';
+import StatGrid, { Panel } from '../../components/StatGrid/StatGrid';
+import tables from '../../components/StatGrid/StatGrid.module.css';
+import { getTeam } from '../../data/teams';
 import { useRaceResult, useSchedule } from '../../hooks/queries';
-import { formatLongDateTime } from '../../utils/date';
-import { getRaceStatus, getSessions } from '../../utils/race';
+import type { Result } from '../../types/f1';
+import { formatCountdown, formatLongDateTime } from '../../utils/date';
+import {
+  formatResultTime,
+  getRaceStatus,
+  getSessions,
+  hasSprint,
+} from '../../utils/race';
 import styles from './RaceDetailPage.module.css';
 import sharedStyles from '../../styles/shared.module.css';
 
-const CARD_CLASS = {
-  past: styles.racePast,
-  next: styles.raceNext,
-  future: styles.raceFuture,
-};
+const ResultsTable = ({ results }: { results: Result[] }) => (
+  <div className={tables.scroll}>
+    <table className={`${tables.table} ${styles.results}`}>
+      <thead>
+        <tr>
+          <th>Pos</th>
+          <th>Driver</th>
+          <th>Team</th>
+          <th>Grid</th>
+          <th>Time</th>
+          <th>Pts</th>
+        </tr>
+      </thead>
+      <tbody>
+        {results.map(({ Driver, Constructor, ...result }) => (
+          <tr key={Driver.driverId}>
+            <td>{result.position}</td>
+            <td>
+              <Link to={`/drivers/${Driver.driverId}`}>
+                {Driver.givenName} {Driver.familyName}
+              </Link>
+            </td>
+            <td>
+              <span
+                className={styles.team}
+                style={{
+                  borderColor: getTeam(Constructor.constructorId).color,
+                }}
+              >
+                {Constructor.name.replace(' F1 Team', '')}
+              </span>
+            </td>
+            <td>{result.grid === '0' ? 'Pit' : result.grid}</td>
+            <td>{formatResultTime(result)}</td>
+            <td>{result.points}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+);
 
 const RaceDetailPage = () => {
   const { round = '' } = useParams<{ round: string }>();
@@ -21,98 +64,87 @@ const RaceDetailPage = () => {
   const races = schedule.data?.items ?? [];
   const race = races.find((r) => r.round === round);
   const status = race && getRaceStatus(race, races);
-  const { data: result } = useRaceResult(
-    schedule.data?.season,
-    round,
-    status === 'past'
-  );
+  const result = useRaceResult(schedule.data?.season, round, status === 'past');
+  const results = result.data?.Results;
 
   return (
     <div className={sharedStyles.pageBackground}>
       <Container maxWidth="xl" sx={{ py: 4 }}>
-        <Button
-          component={Link}
-          to="/schedule"
-          startIcon={<ArrowBackIcon />}
-          className={styles.backButton}
-        >
-          Back to Schedule
-        </Button>
+        <Link to="/schedule" className={styles.back}>
+          ← Calendar
+        </Link>
 
         <QueryState query={schedule}>
-          {race && status ? (
-            <Paper className={`${styles.raceDetailCard} ${CARD_CLASS[status]}`}>
-              <Box className={styles.raceHeader}>
-                <Typography variant="h2" className={styles.raceName}>
-                  {race.raceName}
-                </Typography>
-                <Typography variant="h4" className={styles.circuitName}>
-                  {race.Circuit.circuitName}
-                </Typography>
-                <Typography variant="h6" className={styles.location}>
-                  {race.Circuit.Location.locality},{' '}
-                  {race.Circuit.Location.country}
-                </Typography>
-              </Box>
+          {race ? (
+            <>
+              <header className={styles.hero}>
+                <div>
+                  <p className={styles.kicker}>
+                    Round {race.round}
+                    {hasSprint(race) && ' · Sprint weekend'}
+                  </p>
+                  <h1>{race.raceName}</h1>
+                  <p className={styles.circuit}>
+                    {race.Circuit.circuitName} ·{' '}
+                    {race.Circuit.Location.locality},{' '}
+                    {race.Circuit.Location.country}
+                  </p>
 
-              <Grid
-                container
-                spacing={4}
-                className={styles.raceContentContainer}
-              >
-                <Grid item xs={12} md={6}>
-                  <Typography variant="h4" className={styles.sectionTitle}>
-                    Race Weekend Schedule
-                  </Typography>
-
-                  <Box className={styles.sessionsListContainer}>
-                    {getSessions(race).map((session) => (
-                      <Paper
-                        key={session.key}
-                        className={`${styles.sessionCard} ${session.key === 'race' ? styles.raceSession : ''}`}
-                      >
-                        <Typography
-                          variant="h6"
-                          className={styles.sessionTitle}
-                        >
-                          {session.label}
-                        </Typography>
-                        <Typography className={styles.sessionDate}>
-                          {formatLongDateTime(session)}
-                        </Typography>
-                      </Paper>
-                    ))}
-                  </Box>
-                </Grid>
-
-                <Grid item xs={12} md={6}>
-                  <Typography variant="h4" className={styles.sectionTitle}>
-                    Circuit Information
-                  </Typography>
-
-                  <Box className={styles.circuitMapContainer}>
-                    <img
-                      key={race.Circuit.circuitId}
-                      src={`/assets/circuits/${race.Circuit.circuitId}.png`}
-                      alt={`${race.Circuit.circuitName} layout`}
-                      className={styles.circuitMap}
-                      onError={(e) => {
-                        e.currentTarget.style.display = 'none';
-                      }}
+                  {results ? (
+                    <StatGrid
+                      stats={results.slice(0, 3).map(({ Driver }, i) => ({
+                        label: ['Winner', 'Second', 'Third'][i],
+                        value: Driver.familyName,
+                      }))}
                     />
-                  </Box>
-                </Grid>
-              </Grid>
+                  ) : (
+                    status !== 'past' && (
+                      <p className={styles.countdown}>
+                        {formatCountdown(race)}
+                      </p>
+                    )
+                  )}
+                </div>
 
-              {result && (
-                <Box mt={4}>
-                  <Typography variant="h4" className={styles.sectionTitle}>
-                    Race Results
-                  </Typography>
-                  <ResultsList results={result.Results} />
-                </Box>
-              )}
-            </Paper>
+                <img
+                  key={race.Circuit.circuitId}
+                  className={styles.map}
+                  src={`/assets/circuits/${race.Circuit.circuitId}.png`}
+                  alt={`${race.Circuit.circuitName} layout`}
+                  onError={(e) => {
+                    e.currentTarget.style.visibility = 'hidden';
+                  }}
+                />
+              </header>
+
+              <div className={status === 'past' ? tables.split : undefined}>
+                {status === 'past' && (
+                  <Panel title="Race results">
+                    <QueryState query={result}>
+                      {results ? (
+                        <ResultsTable results={results} />
+                      ) : (
+                        <p>Results haven’t been published yet.</p>
+                      )}
+                    </QueryState>
+                  </Panel>
+                )}
+
+                {/* The wrapper stops the panel stretching to the table's height. */}
+                <div>
+                  <Panel title="Weekend schedule">
+                    <ul className={styles.sessions}>
+                      {getSessions(race).map((session) => (
+                        <li key={session.key}>
+                          <strong>{session.label}</strong>
+                          <span>{formatLongDateTime(session)}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </Panel>
+                </div>
+              </div>
+            </>
           ) : (
             <Typography variant="h5" sx={{ color: '#fff' }}>
               There is no round {round} on this calendar.

@@ -41,3 +41,15 @@ export const getRaceStatus = (
   if (toDate(race) <= now) return 'past';
   return findNextRace(races, now)?.round === race.round ? 'next' : 'future';
 };
+
+/**
+ * The API gives lapped cars a time measured from another lapped car, which
+ * reads as if they were close to the winner, so their status is shown instead.
+ */
+export const formatResultTime = ({
+  status,
+  Time,
+}: {
+  status: string;
+  Time?: { time: string };
+}) => (status === 'Lapped' ? status : (Time?.time ?? status));

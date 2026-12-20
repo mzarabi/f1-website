@@ -13,9 +13,6 @@ export const formatWeekday = (session: Session) =>
 export const formatShortDate = (session: Session) =>
   format(session, { month: 'short', day: 'numeric' });
 
-export const formatLongDate = (session: Session) =>
-  format(session, { month: 'long', day: 'numeric' });
-
 export const formatShortDateTime = (session: Session) =>
   format(session, {
     month: 'short',
@@ -34,6 +31,15 @@ export const formatLongDateTime = (session: Session) =>
     minute: '2-digit',
     hour12: false,
   });
+
+/** "Mar 6 – 8", or "Jul 31 – Aug 2" across a month end. */
+export const formatDateRange = (first: Session, last: Session) => {
+  const sameMonth = toDate(first).getMonth() === toDate(last).getMonth();
+  const end = sameMonth
+    ? String(toDate(last).getDate())
+    : formatShortDate(last);
+  return `${formatShortDate(first)} – ${end}`;
+};
 
 export const formatCountdown = (session: Session, now = new Date()) => {
   const days = Math.ceil(

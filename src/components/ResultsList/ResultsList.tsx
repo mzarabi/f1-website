@@ -2,6 +2,7 @@ import { Typography } from '@mui/material';
 import { Link } from 'react-router-dom';
 import { getTeam } from '../../data/teams';
 import type { Result } from '../../types/f1';
+import { formatResultTime } from '../../utils/race';
 import styles from './ResultsList.module.css';
 
 const ResultsList = ({ results }: { results: Result[] }) => (
@@ -26,7 +27,7 @@ const ResultsList = ({ results }: { results: Result[] }) => (
           </Link>
         </Typography>
         <Typography variant="body1" className={styles.time}>
-          {result.Time?.time ?? result.status}
+          {formatResultTime(result)}
         </Typography>
       </div>
     ))}

@@ -1,22 +1,12 @@
-import { Container, Typography, Grid, Box, Paper } from '@mui/material';
+import { Container } from '@mui/material';
 import { Link } from 'react-router-dom';
-import PageHeader from '../../components/PageHeader/PageHeader';
 import QueryState from '../../components/QueryState/QueryState';
+import { getTeam } from '../../data/teams';
 import { useSchedule, useWinners } from '../../hooks/queries';
-import { formatLongDate, formatShortDate } from '../../utils/date';
+import { formatDateRange } from '../../utils/date';
 import { getRaceStatus, hasSprint } from '../../utils/race';
 import styles from './SchedulePage.module.css';
 import sharedStyles from '../../styles/shared.module.css';
-
-const STATUS = {
-  past: { label: 'Completed', card: styles.racePast, pill: styles.statusPast },
-  next: { label: 'Next Up', card: styles.raceNext, pill: styles.statusNext },
-  future: {
-    label: 'Upcoming',
-    card: styles.raceFuture,
-    pill: styles.statusFuture,
-  },
-};
 
 const SchedulePage = () => {
   const schedule = useSchedule();
@@ -31,95 +21,75 @@ const SchedulePage = () => {
   return (
     <div className={sharedStyles.pageBackground}>
       <Container maxWidth="xl" sx={{ py: 4 }}>
-        <PageHeader
-          title={`${season ?? ''} Race Calendar`}
-          stats={[
-            { label: 'Total Races', value: races.length },
-            { label: 'Completed', value: completed },
-            { label: 'To Go', value: races.length - completed },
-          ]}
-        />
+        <header className={sharedStyles.header}>
+          <h1>Calendar {season}</h1>
+          {races.length > 0 && (
+            <span className={styles.progress}>
+              {completed} of {races.length} races completed
+            </span>
+          )}
+        </header>
 
         <QueryState query={schedule}>
-          <Grid container spacing={3}>
+          <div className={styles.grid}>
             {races.map((race) => {
-              const status = STATUS[getRaceStatus(race, races)];
+              const status = getRaceStatus(race, races);
               const winner = winners?.find((w) => w.round === race.round)
-                ?.Results[0]?.Driver;
+                ?.Results[0];
 
               return (
-                <Grid item xs={12} sm={6} md={4} key={race.round}>
-                  <Paper
-                    component={Link}
-                    to={`/race/${race.round}`}
-                    className={`${styles.raceCard} ${status.card}`}
-                    elevation={0}
-                  >
-                    <Box className={styles.cardTopRow}>
-                      <Typography className={styles.roundTag}>
-                        Round {race.round}
-                      </Typography>
-                      <Typography
-                        className={`${styles.statusPill} ${status.pill}`}
-                      >
-                        {status.label}
-                      </Typography>
-                    </Box>
-
-                    <Typography variant="h4" className={styles.raceName}>
-                      {race.raceName}
-                    </Typography>
-                    <Typography variant="h6" className={styles.circuitName}>
-                      {race.Circuit.circuitName}
-                    </Typography>
-                    <Typography variant="body1" className={styles.location}>
-                      {race.Circuit.Location.locality},{' '}
-                      {race.Circuit.Location.country}
-                    </Typography>
-
-                    <Box className={styles.metaRow}>
-                      <Typography className={styles.metaItem}>
-                        {formatShortDate(race)}
-                      </Typography>
-                      {hasSprint(race) && (
-                        <Typography className={styles.metaItem}>
-                          Sprint Weekend
-                        </Typography>
-                      )}
-                    </Box>
-
-                    {winner && (
-                      <Box className={styles.winnerInfo}>
-                        <Typography className={styles.winnerLabel}>
-                          Race Winner
-                        </Typography>
-                        <Typography className={styles.winnerName}>
-                          {winner.givenName} {winner.familyName}
-                        </Typography>
-                      </Box>
+                <Link
+                  key={race.round}
+                  to={`/race/${race.round}`}
+                  className={`${styles.card} ${status === 'next' ? styles.next : ''}`}
+                >
+                  <div className={styles.topRow}>
+                    <span>Round {race.round}</span>
+                    {status === 'next' && (
+                      <span className={styles.nextPill}>Next up</span>
                     )}
+                    {hasSprint(race) && (
+                      <span className={styles.sprintPill}>Sprint</span>
+                    )}
+                  </div>
 
-                    <Box className={styles.raceMainDate}>
-                      <Typography
-                        variant="body2"
-                        className={styles.sessionLabel}
-                      >
-                        Weekend Window
-                      </Typography>
-                      <Typography
-                        variant="body1"
-                        className={styles.sessionTime}
-                      >
-                        {race.FirstPractice &&
-                          `${formatLongDate(race.FirstPractice)} - `}
-                        {formatLongDate(race)}
-                      </Typography>
-                    </Box>
-                  </Paper>
-                </Grid>
+                  <div className={styles.track}>
+                    <img
+                      src={`/assets/circuits/${race.Circuit.circuitId}.png`}
+                      alt=""
+                      loading="lazy"
+                      // Some circuits have no map; keep the space empty.
+                      onError={(e) => {
+                        e.currentTarget.style.visibility = 'hidden';
+                      }}
+                    />
+                  </div>
+
+                  <p className={styles.date}>
+                    {formatDateRange(race.FirstPractice ?? race, race)}
+                  </p>
+                  <h2>{race.raceName.replace(' Grand Prix', ' GP')}</h2>
+                  <p className={styles.location}>
+                    {race.Circuit.Location.locality},{' '}
+                    {race.Circuit.Location.country}
+                  </p>
+
+                  {winner && (
+                    <p
+                      className={styles.winner}
+                      style={{
+                        borderColor: getTeam(winner.Constructor.constructorId)
+                          .color,
+                      }}
+                    >
+                      <span>Winner</span>
+                      {winner.Driver.givenName} {winner.Driver.familyName}
+                    </p>
+                  )}
+                </Link>
               );
             })}
-          </Grid>
+          </div>
         </QueryState>
       </Container>
     </div>
