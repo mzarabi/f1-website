@@ -4,8 +4,8 @@ interface Team {
   photo?: string;
 }
 
-const logo = (file: string) => `/assets/logos/${file}.png`;
-const photo = (file: string) => `/assets/teams/${file}.png`;
+const logo = (file: string) => `/assets/logos/${file}.webp`;
+const photo = (file: string) => `/assets/teams/${file}.webp`;
 
 /** Keyed by the API's constructorId. */
 const teams: Record<string, Team> = {
@@ -41,8 +41,8 @@ const teams: Record<string, Team> = {
   },
   sauber: {
     color: '#52E252',
-    logo: logo('kick_sauber'),
-    photo: photo('sauber'),
+    logo: '/assets/logos/kick_sauber.png',
+    photo: '/assets/teams/sauber.png',
   },
   williams: {
     color: '#1868DB',
