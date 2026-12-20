@@ -1,26 +1,13 @@
-import React, { useState } from 'react';
-import {
-  AppBar,
-  Box,
-  Toolbar,
-  IconButton,
-  Container,
-  Typography,
-} from '@mui/material';
+import { useState } from 'react';
+import { Container, IconButton } from '@mui/material';
 import MenuIcon from '@mui/icons-material/Menu';
 import { Link, useLocation } from 'react-router-dom';
 import logo from '../../assets/logo.png';
 
 import styles from './NavBar.module.css';
 import MobileDrawer from './MobileDrawer';
-import DesktopNavItems from './DesktopNavItems';
 
-interface NavItem {
-  label: string;
-  path: string;
-}
-
-const NAV_ITEMS: NavItem[] = [
+const NAV_ITEMS = [
   { label: 'Home', path: '/' },
   { label: 'Schedule', path: '/schedule' },
   { label: 'Drivers', path: '/drivers' },
@@ -28,59 +15,51 @@ const NAV_ITEMS: NavItem[] = [
   { label: 'Standings', path: '/standings' },
 ];
 
-const NavBar: React.FC = () => {
+const NavBar = () => {
   const location = useLocation();
-  const [isDrawerOpen, setIsDrawerOpen] = useState<boolean>(false);
-  const currentYear = new Date().getFullYear();
+  const [isDrawerOpen, setIsDrawerOpen] = useState(false);
 
   // Detail pages highlight their parent section.
   const section = `/${location.pathname.split('/')[1]}`;
   const activePath = section === '/race' ? '/schedule' : section;
 
-  const handleDrawerToggle = (isOpen: boolean) => () => {
-    setIsDrawerOpen(isOpen);
-  };
-
   return (
-    <AppBar position="sticky" className={styles.appBar}>
-      <Container maxWidth="xl" className={styles.container}>
-        <Toolbar disableGutters className={styles.toolbar}>
-          <Box component={Link} to="/" className={styles.desktopLogo}>
-            <img src={logo} alt="F1 logo" className={styles.logoImage} />
-          </Box>
+    <header className={styles.header}>
+      <Container maxWidth="xl">
+        <div className={styles.bar}>
+          <Link to="/" className={styles.logo}>
+            <img src={logo} alt="F1 home" />
+          </Link>
 
-          <Box className={styles.mobileMenuContainer}>
-            <IconButton
-              size="large"
-              aria-label="menu"
-              onClick={handleDrawerToggle(true)}
-              color="inherit"
-              className={styles.mobileMenuButton}
-            >
-              <MenuIcon fontSize="large" />
-            </IconButton>
+          <nav className={styles.links} aria-label="Main">
+            {NAV_ITEMS.map(({ label, path }) => (
+              <Link
+                key={path}
+                to={path}
+                aria-current={activePath === path ? 'page' : undefined}
+              >
+                {label}
+              </Link>
+            ))}
+          </nav>
 
-            <MobileDrawer
-              isOpen={isDrawerOpen}
-              onClose={handleDrawerToggle(false)}
-              items={NAV_ITEMS}
-              activeItem={activePath}
-            />
-          </Box>
-
-          <Box component={Link} to="/" className={styles.mobileLogo}>
-            <img src={logo} alt="F1 logo" className={styles.mobileLogoImage} />
-          </Box>
-
-          <Box className={styles.desktopNavContainer}>
-            <DesktopNavItems items={NAV_ITEMS} activeItem={activePath} />
-            <Typography className={styles.seasonBadge}>
-              {currentYear}
-            </Typography>
-          </Box>
-        </Toolbar>
+          <IconButton
+            aria-label="Open menu"
+            onClick={() => setIsDrawerOpen(true)}
+            color="inherit"
+            className={styles.menuButton}
+          >
+            <MenuIcon />
+          </IconButton>
+          <MobileDrawer
+            isOpen={isDrawerOpen}
+            onClose={() => setIsDrawerOpen(false)}
+            items={NAV_ITEMS}
+            activeItem={activePath}
+          />
+        </div>
       </Container>
-    </AppBar>
+    </header>
   );
 };
 

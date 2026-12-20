@@ -31,7 +31,7 @@ const MobileDrawer: React.FC<MobileDrawerProps> = ({
 }) => {
   return (
     <Drawer
-      anchor="left"
+      anchor="right"
       open={isOpen}
       onClose={onClose}
       className={styles.drawer}
