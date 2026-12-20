@@ -9,10 +9,10 @@ import MobileDrawer from './MobileDrawer';
 
 const NAV_ITEMS = [
   { label: 'Home', path: '/' },
+  { label: 'Standings', path: '/standings' },
   { label: 'Schedule', path: '/schedule' },
   { label: 'Drivers', path: '/drivers' },
   { label: 'Teams', path: '/teams' },
-  { label: 'Standings', path: '/standings' },
 ];
 
 const NavBar = () => {
